@@ -1,0 +1,71 @@
+:root {
+  /* Brand */
+  --color-navy-900: #0d2137;
+  --color-navy-800: #0d3557;
+  --color-blue-500: #1e88e5;
+  --color-teal-700: #00897b;
+
+  /* Tier colours — AUTO */
+  --color-auto-bg: #e8f5e9;
+  --color-auto-text: #2e7d32;
+  --color-auto-dot: #2e7d32;
+
+  /* Tier colours — HITL-T */
+  --color-hitlt-bg: #e3f2fd;
+  --color-hitlt-text: #1565c0;
+
+  /* Tier colours — HITL-R */
+  --color-hitlr-bg: #ffebee;
+  --color-hitlr-text: #b71c1c;
+  --color-hitlr-border: #b71c1c;
+
+  /* Neutral */
+  --color-surface: #f5f7fa;
+  --color-card-bg: #ffffff;
+  --color-border: #e0e0e0;
+  --color-border-strong: rgba(255, 255, 255, 0.2);
+  --color-text-primary: #0d2137;
+  --color-text-secondary: #424242;
+  --color-text-muted: #757575;
+  --color-table-header-bg: #fafafa;
+
+  /* Typography */
+  --font-family: 'Inter', system-ui, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Type scale */
+  --text-xs: 11.137px;
+  --text-sm: 12.993px;
+  --text-base: 14.849px;
+  --text-md: 15.443px;
+  --text-lg: 16.705px;
+  --text-xl: 18.561px;
+  --text-2xl: 22.274px;
+  --text-3xl: 28px;
+
+  /* Spacing */
+  --space-1: 3.712px;
+  --space-2: 7.425px;
+  --space-3: 11.137px;
+  --space-4: 14.849px;
+  --space-5: 19.49px;
+  --space-6: 22.274px;
+  --space-8: 29.698px;
+  --space-10: 40.835px;
+
+  /* Radius */
+  --radius-sm: 3.712px;
+  --radius-md: 7.425px;
+  --radius-lg: 14.849px;
+  --radius-pill: 11.582px;
+
+  /* Shadow */
+  --shadow-card: 0px 2px 8px 0px rgba(0, 0, 0, 0.08);
+
+  /* Nav */
+  --nav-height: 61.773px;
+  --sidebar-width: 259.861px;
+}

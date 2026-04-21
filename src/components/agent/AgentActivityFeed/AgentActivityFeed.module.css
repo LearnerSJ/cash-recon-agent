@@ -1,0 +1,56 @@
+@import '../../../styles/tokens.css';
+
+.feed {
+  background: #fafafa;
+  border: 0.928px solid var(--color-border);
+  border-radius: var(--radius-md);
+  height: 177.262px;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-family);
+}
+
+.entry {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 4px 0;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: fadeUp 150ms ease forwards;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ts {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  min-width: 52px;
+  font-family: 'Courier New', monospace;
+  flex-shrink: 0;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+.dotComplete { background: #2e7d32; }
+.dotRunning  { background: var(--color-blue-500); animation: pulse 1s ease-in-out infinite; }
+.dotWarning  { background: #f9a825; }
+.dotError    { background: #b71c1c; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+.msg {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}

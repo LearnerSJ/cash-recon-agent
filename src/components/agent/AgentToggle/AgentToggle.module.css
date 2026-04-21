@@ -1,0 +1,39 @@
+@import '../../../styles/tokens.css';
+
+.track {
+  position: relative;
+  width: 46.329px;
+  height: 23.165px;
+  border-radius: var(--radius-pill);
+  background: #9e9e9e;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  transition: background 150ms ease;
+  flex-shrink: 0;
+}
+
+.track.on {
+  background: var(--color-blue-500);
+}
+
+.track:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.thumb {
+  position: absolute;
+  top: 1.93px;
+  left: 1.93px;
+  width: 19.304px;
+  height: 19.304px;
+  border-radius: 9.652px;
+  background: #ffffff;
+  box-shadow: 0px 0.965px 2.896px rgba(0, 0, 0, 0.3);
+  transition: left 150ms ease;
+}
+
+.track.on .thumb {
+  left: 25.096px;
+}

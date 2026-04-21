@@ -1,0 +1,47 @@
+@import '../../../styles/tokens.css';
+
+.wrapper {
+  border: 0.928px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  font-family: var(--font-family);
+}
+
+.summary {
+  color: var(--color-blue-500);
+  font-size: var(--text-sm);
+  padding: var(--space-4) 18.561px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.summary::-webkit-details-marker { display: none; }
+
+.table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+
+.table th {
+  background: var(--color-table-header-bg);
+  border-bottom: 1.856px solid var(--color-border);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  border-bottom: 0.928px solid var(--color-border);
+  padding: 12.065px var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-secondary);
+  word-break: break-word;
+}
+
+.table tr:last-child td { border-bottom: none; }

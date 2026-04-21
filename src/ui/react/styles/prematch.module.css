@@ -1,0 +1,79 @@
+/* PreMatch review tables and sections */
+
+.prematchReview {
+  max-width: 900px;
+}
+
+.prematchReview h2 {
+  margin-bottom: 1rem;
+}
+
+.prematchReview h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  color: #495057;
+  border-bottom: 1px solid #dee2e6;
+  padding-bottom: 0.25rem;
+}
+
+.draftHeader {
+  background: #f8f9fa;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  color: #495057;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.dataTable th {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #495057;
+}
+
+.dataTable tbody tr:hover {
+  background: #f1f3f5;
+}
+
+.sectionSummary {
+  font-size: 0.875rem;
+  color: #495057;
+  margin-bottom: 0.5rem;
+}
+
+.proceedSection {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dee2e6;
+}
+
+.proceedButton {
+  padding: 0.5rem 1.5rem;
+  background-color: #6c757d;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.balanceList {
+  list-style: disc;
+  padding-left: 1.5rem;
+  font-size: 0.875rem;
+}

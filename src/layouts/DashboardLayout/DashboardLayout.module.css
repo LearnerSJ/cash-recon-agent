@@ -1,0 +1,7 @@
+@import '../../styles/tokens.css';
+
+.layout {
+  padding: 23.165px;
+  background: var(--color-surface);
+  min-height: calc(100vh - var(--nav-height));
+}

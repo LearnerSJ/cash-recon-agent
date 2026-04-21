@@ -1,0 +1,61 @@
+/* Step node status styles */
+
+.stepNode {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 0.25rem;
+  transition: background-color 0.2s;
+}
+
+.stepNode.current {
+  font-weight: 600;
+}
+
+/* Status variants */
+.executing {
+  background-color: #fff3cd;
+  border-left: 3px solid #ffc107;
+}
+
+.completed {
+  background-color: #d1e7dd;
+  border-left: 3px solid #198754;
+}
+
+.gateAHalted {
+  background-color: #f8d7da;
+  border-left: 3px solid #dc3545;
+}
+
+.gateBPaused {
+  background-color: #fff3cd;
+  border-left: 3px solid #fd7e14;
+}
+
+.pending {
+  background-color: #f8f9fa;
+  border-left: 3px solid #adb5bd;
+  color: #6c757d;
+}
+
+.statusIcon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.stepInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.stepName {
+  font-size: 0.9rem;
+}
+
+.executionMode {
+  font-size: 0.75rem;
+  color: #6c757d;
+}

@@ -1,0 +1,78 @@
+@import '../../styles/tokens.css';
+
+.navbar {
+  height: var(--nav-height);
+  background: linear-gradient(177.165deg, #0d2137 0%, #0d3557 100%);
+  border-bottom: 0.928px solid rgba(255, 255, 255, 0.1);
+  padding: 0 var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  color: #ffffff;
+  letter-spacing: -0.88px;
+  white-space: nowrap;
+  margin-right: var(--space-6);
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 1;
+}
+
+.navLink {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: rgba(255, 255, 255, 0.8);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: background 150ms ease, color 150ms ease;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.navLinkActive {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.personaBtn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 0.928px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 8.353px 15.777px;
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+  transition: background 150ms ease;
+}
+
+.personaBtn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.personaIcon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.9;
+}

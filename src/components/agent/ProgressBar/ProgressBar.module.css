@@ -1,0 +1,30 @@
+@import '../../../styles/tokens.css';
+
+.wrapper { width: 100%; }
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.track {
+  background: var(--color-border);
+  height: 11.137px;
+  border-radius: 5.568px;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 5.568px;
+  background: linear-gradient(to right, #1e88e5, #00897b);
+  transition: width 400ms ease;
+}
+
+.fillAmber {
+  background: linear-gradient(to right, #ff8f00, #f57f17);
+}

@@ -1,0 +1,18 @@
+@import '../../../styles/tokens.css';
+
+.badge {
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.464px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-family: var(--font-family);
+}
+
+.auto   { background: var(--color-auto-bg);   color: var(--color-auto-text);   }
+.hitlt  { background: var(--color-hitlt-bg);  color: var(--color-hitlt-text);  }
+.hitlr  { background: var(--color-hitlr-bg);  color: var(--color-hitlr-text);  }

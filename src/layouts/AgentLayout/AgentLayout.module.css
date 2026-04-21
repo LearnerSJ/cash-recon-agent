@@ -1,0 +1,22 @@
+@import '../../styles/tokens.css';
+
+.layout {
+  display: flex;
+  height: calc(100vh - var(--nav-height));
+  overflow: hidden;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background: var(--color-card-bg);
+  border-right: 0.928px solid var(--color-border);
+  overflow-y: auto;
+}
+
+.main {
+  flex: 1;
+  padding: var(--space-8);
+  overflow-y: auto;
+  background: var(--color-surface);
+}

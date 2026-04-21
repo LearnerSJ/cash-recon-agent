@@ -1,0 +1,250 @@
+@import '../../../styles/tokens.css';
+
+.banner {
+  background: #fff8e1;
+  border: 0.928px solid #f9a825;
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  color: #f57f17;
+  font-size: var(--text-sm);
+  font-family: var(--font-family);
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.panel {
+  background: var(--color-card-bg);
+  border: 0.928px solid var(--color-hitlt-text);
+  border-left: 4px solid var(--color-hitlt-text);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-family);
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-2) 0;
+}
+
+.summary {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-5) 0;
+  line-height: 1.6;
+}
+
+.section {
+  margin-bottom: var(--space-5);
+}
+
+.sectionLabel {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+/* Agent suggestion chip */
+.agentRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-hitlt-bg);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-2);
+}
+
+.agentLabel {
+  font-size: var(--text-xs);
+  color: var(--color-hitlt-text);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.agentValue {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  flex: 1;
+}
+
+/* Editable fields */
+.fieldRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.fieldLabel {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  min-width: 140px;
+  flex-shrink: 0;
+}
+
+.input {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  border: 0.928px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-family: var(--font-family);
+  color: var(--color-text-primary);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-hitlt-text);
+}
+
+.select {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  border: 0.928px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-family: var(--font-family);
+  color: var(--color-text-primary);
+  background: #fff;
+}
+
+/* Rule list */
+.ruleList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ruleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 0.928px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.ruleRow input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-hitlt-text);
+  flex-shrink: 0;
+}
+
+.ruleName {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  flex: 1;
+}
+
+.rulePolicy {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.addRuleRow {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.addRuleInput {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  border: 0.928px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-family: var(--font-family);
+  color: var(--color-text-primary);
+}
+
+.addRuleBtn {
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: 0.928px solid var(--color-hitlt-text);
+  color: var(--color-hitlt-text);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 0.928px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.btnAccept {
+  background: var(--color-hitlt-text);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9.281px 18.561px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.btnAccept:hover { opacity: 0.88; }
+
+.btnSkip {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-family: var(--font-family);
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* Segmented control for date tolerance */
+.segmented {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.segBtn {
+  padding: var(--space-2) var(--space-4);
+  border: 0.928px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--text-sm);
+  font-family: var(--font-family);
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  transition: all 150ms ease;
+  min-width: 40px;
+  text-align: center;
+}
+
+.segBtn:hover {
+  border-color: var(--color-hitlt-text);
+  color: var(--color-hitlt-text);
+}
+
+.segBtn.active {
+  background: var(--color-hitlt-text);
+  border-color: var(--color-hitlt-text);
+  color: #fff;
+  font-weight: var(--font-weight-medium);
+}

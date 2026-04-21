@@ -1,0 +1,1028 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6" pages="6">
+  <diagram name="📋 PRD: Pre-Matching Onboarding (Steps 1-11)" id="tab-1-ppt-main">
+    <mxGraphModel dx="1959" dy="911" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="5500" pageHeight="8500" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" style="text;fontSize=15;fontStyle=1;align=center;fillColor=none;strokeColor=none;html=1;" value="📋 PRD: Pre-Matching Onboarding (Steps 1-11)" vertex="1">
+          <mxGeometry height="40" width="1540" x="1980" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" value="STEP" vertex="1">
+          <mxGeometry height="55" width="170" x="1980" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" value="INPUTS/SIGNALS" vertex="1">
+          <mxGeometry height="55" width="170" x="2150" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" value="GATE-HARD (HITL-R)" vertex="1">
+          <mxGeometry height="55" width="170" x="2320" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" value="GATE-CONFIDENCE (HITL-T)" vertex="1">
+          <mxGeometry height="55" width="170" x="2490" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" value="EXECUTION MODE" vertex="1">
+          <mxGeometry height="55" width="140" x="2660" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" value="MICRO-STEPS" vertex="1">
+          <mxGeometry height="55" width="300" x="2800" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" value="OUTPUT" vertex="1">
+          <mxGeometry height="55" width="160" x="3100" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" value="PROD+ (OPERABILITY/CONTROL)" vertex="1">
+          <mxGeometry height="55" width="260" x="3260" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="0a. Initialize Configuration Session" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="User Context, Tenant ID" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="AUTO" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="0a.1 Create session store entry | 0a.2 Generate unique session ID | 0a.3 Initialize audit trail | 0a.4 Set session timeout" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="SessionInitialized" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Session store (Redis/DynamoDB) | Unique session ID generation | Audit entry created | Session TTL enforcement" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="135" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="1. Upload Data" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="File arrival (SWIFT, CSV, JSON, XML), Integration feed" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="File must be readable and not corrupted" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="AUTO or HITL-R" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="1.1 Poll / receive file from SFTP, API, or direct upload | 1.2 Validate file arrival (checksum, size) | 1.3 Quarantine to safe storage | 1.4 Log ingestion event | 1.5 Extract file metadata (size, encoding, record count)" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="FileIngested, FileMetadata" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="File quarantine bucket | Checksum validation (SHA-256) | Duplicate detection by SHA-256 | Event-sourced entry | Idempotent processing" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="253" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="2. Name Config &amp; Template" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Session, User Input" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Config name must be unique per tenant" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="2.1 Prompt user for configuration name | 2.2 Prompt for description (optional) | 2.3 Choose template (New, Cash, FX, Securities, etc.) | 2.4 Set number of sides (2-way, 3-way, N-way) | 2.5 Validate name uniqueness | 2.6 Persist config metadata" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="ConfigMetadata" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Config name uniqueness enforced at DB | Template versioning | Immutable config creation timestamp | Audit entry with user ID" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="371" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="3. Set File Pattern" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="36" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="File Metadata, User Input" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Pattern must match at least one file in history" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Pattern specificity validated" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="39" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="40" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="3.1 Define filename wildcard pattern (e.g., ABC_*_YYYYMMDD.csv) | 3.2 Test pattern against historical filenames | 3.3 Link feed to account/IBAN scope | 3.4 Configure routing (SFTP path, API endpoint, bucket folder) | 3.5 Set feed frequency expectations (daily, weekly, real-time) | 3.6 Validate pattern coverage" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="41" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="FilePatternConfig" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="42" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Pattern stored in config repo | Feed routing rules immutable post-activation | Audit trail of pattern changes | Runbook for pattern updates" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="489" as="geometry" />
+        </mxCell>
+        <mxCell id="43" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="4. Classify Record Types" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="607" as="geometry" />
+        </mxCell>
+        <mxCell id="44" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Uploaded Sample Data, Schema Detection" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="607" as="geometry" />
+        </mxCell>
+        <mxCell id="45" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Must identify at least one record type" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="607" as="geometry" />
+        </mxCell>
+        <mxCell id="46" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Record type ambiguity &lt; threshold" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="607" as="geometry" />
+        </mxCell>
+        <mxCell id="47" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="AUTO + HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="607" as="geometry" />
+        </mxCell>
+        <mxCell id="48" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="4.1 Detect record type diversity (single vs. multiple) | 4.2 Identify balance vs. transaction records | 4.3 Extract path settings (JSON key, XML XPath) | 4.4 Define opening/closing balance tags | 4.5 Map record type selectors (optional suffixes, prefixes) | 4.6 Validate record type completeness (all records classified)" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="607" as="geometry" />
+        </mxCell>
+        <mxCell id="49" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="RecordTypeConfig" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="607" as="geometry" />
+        </mxCell>
+        <mxCell id="50" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Record type selectors versioned | Path mappings immutable | Type detection confidence tracked | Audit log of type definitions" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="607" as="geometry" />
+        </mxCell>
+        <mxCell id="51" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="5. Shape Data" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="52" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Detected Schema, User Input" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="53" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="All required fields must be mapped" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="54" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Field mapping completeness &gt; 80%" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="55" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="56" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="5.1 Create target column structure (standardized field names) | 5.2 Map source fields to target columns | 5.3 Define data types &amp; encoding (UTF-8, ASCII, EBCDIC) | 5.4 Set field transformations (trim, upper/lower, date formats) | 5.5 Create derived fields if needed | 5.6 Validate field coverage across all sides" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="57" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="DataShapeConfig, FieldMappingDraft" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="58" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Field schema registered in Schema Registry | Transformations version-controlled | Data type conversions tested in dry-run | Encoding validation per field | Audit trail of shape changes" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="725" as="geometry" />
+        </mxCell>
+        <mxCell id="59" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="6. Set Properties" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="843" as="geometry" />
+        </mxCell>
+        <mxCell id="60" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Config Metadata, User Input" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="843" as="geometry" />
+        </mxCell>
+        <mxCell id="61" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="843" as="geometry" />
+        </mxCell>
+        <mxCell id="62" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="843" as="geometry" />
+        </mxCell>
+        <mxCell id="63" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="843" as="geometry" />
+        </mxCell>
+        <mxCell id="64" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="6.1 Configure session type (Rolling vs. Snapshot) | 6.2 Set workflow routing (who receives exceptions) | 6.3 Enable/disable edit / split / back-out flags | 6.4 Define sign-off requirements (maker-checker) | 6.5 Set case creation automation triggers | 6.6 Configure write-off authorization levels" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="843" as="geometry" />
+        </mxCell>
+        <mxCell id="65" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="PropertiesConfig" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="843" as="geometry" />
+        </mxCell>
+        <mxCell id="66" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Session type immutable post-activation | Routing rules stored in config | Sign-off levels enforced via RBAC | Case automation triggers versioned | Audit trail per property change" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="843" as="geometry" />
+        </mxCell>
+        <mxCell id="67" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="7. Configure Feeds" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="961" as="geometry" />
+        </mxCell>
+        <mxCell id="68" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Account Structure, Data Shape, User Input" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="961" as="geometry" />
+        </mxCell>
+        <mxCell id="69" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="At least one feed must be defined per reconciliation" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="961" as="geometry" />
+        </mxCell>
+        <mxCell id="70" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Feed coverage = all accounts accounted" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="961" as="geometry" />
+        </mxCell>
+        <mxCell id="71" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="961" as="geometry" />
+        </mxCell>
+        <mxCell id="72" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="7.1 Create message feed per IBAN / account number | 7.2 Define feed IDs for routing | 7.3 Link each feed to a reconciliation partition | 7.4 Set feed-level tolerances (optional) | 7.5 Validate no orphaned accounts | 7.6 Test feed routing with sample records" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="961" as="geometry" />
+        </mxCell>
+        <mxCell id="73" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="FeedConfig" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="961" as="geometry" />
+        </mxCell>
+        <mxCell id="74" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Feed definitions immutable | Feed routing deterministic (no ambiguity) | Partition stability checked | Feed audit entry per definition | Dashboard shows feed coverage %" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="961" as="geometry" />
+        </mxCell>
+        <mxCell id="75" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="8. Field Mapping" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="1079" as="geometry" />
+        </mxCell>
+        <mxCell id="76" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Data Shape, All Sides Loaded, User Input" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="1079" as="geometry" />
+        </mxCell>
+        <mxCell id="77" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="1079" as="geometry" />
+        </mxCell>
+        <mxCell id="78" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Field pairing must be unambiguous" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="1079" as="geometry" />
+        </mxCell>
+        <mxCell id="79" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="1079" as="geometry" />
+        </mxCell>
+        <mxCell id="80" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="8.1 Present field candidates from both sides | 8.2 Allow user to pair fields (Ref, Amt, Date, etc.) | 8.3 Apply field-level transforms (FX conversion, rounding) | 8.4 Define summaries for grouping records | 8.5 Validate field completeness across all sides" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="1079" as="geometry" />
+        </mxCell>
+        <mxCell id="81" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="FieldMappingConfig" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="1079" as="geometry" />
+        </mxCell>
+        <mxCell id="82" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Field mapping rules versioned in config repo | Transform library with rollback capability | Audit trail of mapping decisions | Shadow run before committing mapping" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="1079" as="geometry" />
+        </mxCell>
+        <mxCell id="83" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="9. Tolerances &amp; Write-offs" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="1197" as="geometry" />
+        </mxCell>
+        <mxCell id="84" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Field Mapping, Business Rules" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="1197" as="geometry" />
+        </mxCell>
+        <mxCell id="85" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="1197" as="geometry" />
+        </mxCell>
+        <mxCell id="86" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="1197" as="geometry" />
+        </mxCell>
+        <mxCell id="87" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="1197" as="geometry" />
+        </mxCell>
+        <mxCell id="88" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="9.1 Set amount tolerance (absolute or % value) | 9.2 Set date tolerance (+/- days) | 9.3 Configure write-off thresholds by amount/age | 9.4 Define rounding tolerance | 9.5 Capture tolerance rationale for audit" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="1197" as="geometry" />
+        </mxCell>
+        <mxCell id="89" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="ToleranceConfig" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="1197" as="geometry" />
+        </mxCell>
+        <mxCell id="90" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Tolerance rules immutable post-activation | Version-controlled thresholds | Tolerance impact pre-calculated in dry-run | Audit trail of tolerance changes" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="1197" as="geometry" />
+        </mxCell>
+        <mxCell id="91" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="10. Apply Validations" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="1315" as="geometry" />
+        </mxCell>
+        <mxCell id="92" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Tolerances, Field Mapping, Account Structure" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="1315" as="geometry" />
+        </mxCell>
+        <mxCell id="93" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Cannot disable all validations" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="1315" as="geometry" />
+        </mxCell>
+        <mxCell id="94" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="1315" as="geometry" />
+        </mxCell>
+        <mxCell id="95" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="1315" as="geometry" />
+        </mxCell>
+        <mxCell id="96" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="10.1 Configure balance checks (opening/closing validation) | 10.2 Define duplicate detection rules | 10.3 Set sequence &amp; proofing rules | 10.4 Define case-creation conditions | 10.5 Configure auto-write-off triggers | 10.6 Set escalation on validation failure" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="1315" as="geometry" />
+        </mxCell>
+        <mxCell id="97" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="ValidationConfig" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="1315" as="geometry" />
+        </mxCell>
+        <mxCell id="98" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Validation rules versioned | Blocking rules prevent invalid configs | Rule dependency graph enforced | Pre-commit dry-run validates rule logic" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="1315" as="geometry" />
+        </mxCell>
+        <mxCell id="99" parent="1" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="11. Test &amp; Activate" vertex="1">
+          <mxGeometry height="110" width="170" x="1980" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="100" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Complete Configuration, Sample Data" vertex="1">
+          <mxGeometry height="110" width="170" x="2150" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="101" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Match rate must meet acceptance criteria" vertex="1">
+          <mxGeometry height="110" width="170" x="2320" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="102" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="N/A" vertex="1">
+          <mxGeometry height="110" width="170" x="2490" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="103" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="HITL-T" vertex="1">
+          <mxGeometry height="110" width="140" x="2660" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="104" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="11.1 Load sample data from all sides | 11.2 Run dry-match against config | 11.3 Review match rate % and unmatched count | 11.4 Inspect unmatched records for gaps | 11.5 User confirms readiness | 11.6 Activate config (lock for production use)" vertex="1">
+          <mxGeometry height="110" width="300" x="2800" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="105" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="ConfigurationActivated" vertex="1">
+          <mxGeometry height="110" width="160" x="3100" y="1433" as="geometry" />
+        </mxCell>
+        <mxCell id="106" parent="1" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" value="Dry-run results immutable | Config hash computed at activation | Audit entry records activation timestamp &amp; approver | Rollback to prior version available | Configuration marked immutable post-activation" vertex="1">
+          <mxGeometry height="110" width="260" x="3260" y="1433" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="📚 REFERENCE: Data Quality &amp; Integrity (Steps 12-14)" id="tab-2-quality">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="5500" pageHeight="8500" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="📚 REFERENCE: Data Quality &amp; Integrity (Steps 12-14)" style="text;fontSize=15;fontStyle=1;align=center;fillColor=none;strokeColor=none;html=1;" vertex="1">
+          <mxGeometry x="1980" y="20" width="1540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" value="STEP" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="1980" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="INPUTS/SIGNALS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2150" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" value="GATE-HARD (HITL-R)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2320" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="GATE-CONFIDENCE (HITL-T)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2490" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="EXECUTION MODE" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2660" y="70" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" value="MICRO-STEPS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2800" y="70" width="300" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="OUTPUT" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3100" y="70" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" value="PROD+ (OPERABILITY/CONTROL)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3260" y="70" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="12. File-Level Integrity &amp; Deduplication" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" value="Inbound Bank File, SHA-256 Checksums" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" value="Checksum mismatch → reject file" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" value="AUTO" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="135" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" value="12.1 Compute SHA-256 | 12.2 Compare to sender checksum | 12.3 Detect duplicates by natural key + bloom filter | 12.4 Log dedup results" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="135" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" value="FileIntegrityVerified, DeduplicationResults" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="135" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" value="Bloom filter (RocksDB state store) | Natural-key index | Immutable file signature storage | DLQ for failed checksums" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="135" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" value="13. Control Totals Verification" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" value="Loaded Records, Trailer Control Totals" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" value="Control total mismatch → HALT batch" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" value="AUTO + HITL-R (on mismatch)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="253" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" value="13.1 Extract trailer row | 13.2 Compute actual (record_count, sum_amount) | 13.3 Compare to expected | 13.4 HALT or persist control entry" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="253" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" value="ControlTotalsVerified, IngestionControlEntry" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="253" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" value="Control totals table (immutable append) | Variance detection | Real-time dashboard | SEV-1 alert on breach" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="253" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" value="14. Schema Evolution &amp; Validation" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" value="Config, Data Quality Metrics" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="1" value="Cannot modify locked config without version bump" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" value="Breaking changes flagged" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" value="AUTO + HITL-T (breaking changes)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="371" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="1" value="14.1 Detect schema drift | 14.2 Check backward compatibility | 14.3 Flag breaking changes | 14.4 Require user approval for incompatible changes" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="371" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="1" value="SchemaValidated" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="371" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="1" value="Schema Registry integration | Compatibility rules enforced (BACKWARD_TRANSITIVE) | Version control per schema | Breaking-change alerts via PagerDuty" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="371" width="260" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="📚 REFERENCE: Audit, Compliance &amp; Observability (Steps 15-19)" id="tab-3-audit">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="5500" pageHeight="8500" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="📚 REFERENCE: Audit, Compliance &amp; Observability (Steps 15-19)" style="text;fontSize=15;fontStyle=1;align=center;fillColor=none;strokeColor=none;html=1;" vertex="1">
+          <mxGeometry x="1980" y="20" width="1540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" value="STEP" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="1980" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="INPUTS/SIGNALS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2150" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" value="GATE-HARD (HITL-R)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2320" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="GATE-CONFIDENCE (HITL-T)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2490" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="EXECUTION MODE" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2660" y="70" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" value="MICRO-STEPS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2800" y="70" width="300" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="OUTPUT" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3100" y="70" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" value="PROD+ (OPERABILITY/CONTROL)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3260" y="70" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="15. Immutable Audit Trail &amp; Event Sourcing" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" value="All Step Outputs, Actor Context" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" value="AUTO (Kafka + EventStore)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="135" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" value="15.1 Serialize event (step, timestamp UTC ms, actor ID, tenant ID, prior/new hashes) | 15.2 Append to Kafka topic | 15.3 Compute SHA-256 chain | 15.4 Anchor to transparency log" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="135" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" value="ImmutableEventLog, MerkleRoot" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="135" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" value="Kafka with tiered/infinite retention | Append-only EventStore | Bitemporal tables | External notarization (optional) | 7-year WORM tier (S3 Object Lock)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="135" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" value="16. Bitemporal Data &amp; Point-in-Time Recovery" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" value="All Config States, Timestamps" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" value="AUTO" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="253" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" value="16.1 Capture valid_from/valid_to (business time) | 16.2 Capture system_time_start/system_time_end (technical time) | 16.3 Persist to bitemporal table | 16.4 Enable PITR queries" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="253" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" value="BitemporalSnapshot" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="253" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" value="PostgreSQL temporal tables | Iceberg/Delta time-travel | Query &#39;as of&#39; any past date | Regulatory audit-ready snapshots" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="253" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" value="17. Compliance Certification &amp; Reporting" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" value="Audit Trail, Control Totals, Config Hash" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" value="AUTO + HITL-T (review)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="371" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="1" value="17.1 Aggregate audit events | 17.2 Compute config/data hashes | 17.3 Generate compliance report (SOX, SEC 17a-4, MiFID II, BCBS 239, DORA) | 17.4 Capture user certification" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="371" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="1" value="ComplianceReport, CertificationSignature" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="371" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="1" value="Automated report generation (PDF/JSON) | Digital signatures (PKI) | SOC 2 Type II logging | DORA Register entry | 7+ year retention" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="371" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="1" value="18. Monitoring, SLOs &amp; Alerting" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="36" parent="1" value="Metrics, Logs, Traces, Confidence Scores" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="1" value="SLO breach triggers alert" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="39" parent="1" value="AUTO (OpenTelemetry)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="489" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="40" parent="1" value="18.1 Capture SLI (cycle time, match rate, break aging) | 18.2 Compute error-budget burn | 18.3 Check golden signals (latency, traffic, errors, saturation) | 18.4 Fire multi-burn-rate alerts" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="489" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="41" parent="1" value="SLOStatus, AlertsList" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="489" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="42" parent="1" value="OpenTelemetry + Prometheus | Grafana dashboards | SLO-driven alerting (not threshold-based) | PagerDuty/incident.io integration | Business-level SLIs" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="489" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="43" parent="1" value="19. Data Quality Observability (DQ-as-Code)" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="607" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="44" parent="1" value="Data at Ingestion, Schema, Rules" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="607" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="45" parent="1" value="Critical DQ failures → HALT pipeline" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="607" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="46" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="607" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="47" parent="1" value="AUTO (Great Expectations + Soda Core)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="607" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="48" parent="1" value="19.1 Run Great Expectations on ingest | 19.2 Run SodaCL anomaly detection | 19.3 Integrate dbt tests in transform layer | 19.4 Block deploy if DQ checks fail" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="607" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="49" parent="1" value="DataQualityReport, DeployGate" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="607" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="50" parent="1" value="Great Expectations in Python | SodaCL YAML for SQL | dbt tests (unique, not_null, relationships) | CI/CD integration | Monte Carlo anomaly detection" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="607" width="260" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="📚 REFERENCE: Error Handling &amp; Recovery (Steps 20-23)" id="tab-4-recovery">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="5500" pageHeight="8500" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="📚 REFERENCE: Error Handling &amp; Recovery (Steps 20-23)" style="text;fontSize=15;fontStyle=1;align=center;fillColor=none;strokeColor=none;html=1;" vertex="1">
+          <mxGeometry x="1980" y="20" width="1540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" value="STEP" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="1980" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="INPUTS/SIGNALS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2150" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" value="GATE-HARD (HITL-R)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2320" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="GATE-CONFIDENCE (HITL-T)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2490" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="EXECUTION MODE" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2660" y="70" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" value="MICRO-STEPS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2800" y="70" width="300" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="OUTPUT" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3100" y="70" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" value="PROD+ (OPERABILITY/CONTROL)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3260" y="70" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="20. Idempotent Processing &amp; Deduplication" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" value="Request, Idempotency Key (UUIDv4 or deterministic hash)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" value="AUTO" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="135" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" value="20.1 Hash request (file SHA + run date) → idempotency key | 20.2 Lookup in (key → response, status) table | 20.3 Return cached response on replay | 20.4 ACID-lock during first processing" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="135" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" value="IdempotencyResult" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="135" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" value="Stripe-style idempotency tables | DynamoDB TTL or Postgres cleanup | 24h–30d key retention | Scoped (user_id, key) for multi-tenant" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="135" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" value="21. Circuit Breaker &amp; Resilience4j" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" value="Downstream Service Call" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" value="Circuit open → fail-fast" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" value="AUTO" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="253" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" value="21.1 Track failure rate (threshold 20% for financial calls) | 21.2 Monitor slow calls (&gt; 5s) | 21.3 Trip circuit if threshold breached | 21.4 Half-open recovery with test call" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="253" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" value="CircuitBreakerStatus" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="253" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" value="Resilience4j (JVM) or Polly (.NET) | Full jitter backoff | Separate thread pools per downstream (bulkheads) | Explicit timeouts (no default infinite)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="253" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" value="22. Dead Letter Queue (DLQ) &amp; Poison Handling" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" value="Failed Messages, Transient vs Poison Diagnosis" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" value="Poison message → quarantine" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" value="AUTO + HITL-R (investigation)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="371" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="1" value="22.1 Classify failure (transient vs poison) | 22.2 Route transient to retry queue (exponential backoff) | 22.3 Route poison to _poison topic with full context | 22.4 Alert ownership team" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="371" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="1" value="DLQEntry, PoisonAlert" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="371" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="1" value="DLQ SLA (1 message = SEV-2) | Distinct handling per failure type | Full diagnostic context (trace ID, request hash, error) | Automated replay on resolve" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="371" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="1" value="23. Rollback &amp; Reversal (Unmatch Pattern)" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="36" parent="1" value="Matched Pair, Unmatch Request + Reason" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="1" value="User approval required" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="39" parent="1" value="HITL-T + AUTO (persist reversal)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="489" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="40" parent="1" value="23.1 Create unmatch_id → match_id reference | 23.2 Never UPDATE original match row | 23.3 Insert reversal row with unmatch_reason | 23.4 Preserve full history for audit" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="489" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="41" parent="1" value="UnmatchAuditEntry" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="489" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="42" parent="1" value="Append-only unmatch pattern | Bitemporal preservation | Duco-style &#39;Mark Run as Failed&#39; (atomic revert) | Immutable reversal audit" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="489" width="260" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="📚 REFERENCE: User Controls &amp; Workflows (Steps 24-29)" id="tab-5-controls">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="5500" pageHeight="8500" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="📚 REFERENCE: User Controls &amp; Workflows (Steps 24-29)" style="text;fontSize=15;fontStyle=1;align=center;fillColor=none;strokeColor=none;html=1;" vertex="1">
+          <mxGeometry x="1980" y="20" width="1540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" value="STEP" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="1980" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="INPUTS/SIGNALS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2150" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" value="GATE-HARD (HITL-R)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2320" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="GATE-CONFIDENCE (HITL-T)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2490" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="EXECUTION MODE" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2660" y="70" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" value="MICRO-STEPS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2800" y="70" width="300" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="OUTPUT" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3100" y="70" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" value="PROD+ (OPERABILITY/CONTROL)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3260" y="70" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="24. Exception Lifecycle &amp; State Machine" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" value="Exception, Transition Request + Rationale" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" value="State machine enforces valid transitions" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" value="HITL-T + AUTO (state validation)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="135" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" value="24.1 Define states (Open → Assigned → Investigating → Pending → Resolved → Closed) | 24.2 Enforce transition rules via Temporal/Step Functions | 24.3 Log immutable state-change audit entry | 24.4 Expose state-machine diagram for auditor review" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="135" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" value="ExceptionStateChange" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="135" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" value="XState or Temporal workflows | BPMN diagram exportable | State-driven permissions (role-based transitions) | Explicit reopen logic" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="135" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" value="25. SLA Clocks with Business Calendars" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" value="Exception Open Time, Business Calendar (holidays, weekends, jurisdiction)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" value="SLA breach → escalation alert" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" value="AUTO" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="253" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" value="25.1 Start clock at exception open | 25.2 Pause on weekends/holidays (workalendar) | 25.3 Pause on PENDING_INFO state | 25.4 Compute aging buckets (T+1, T+3, T+5, T+30) | 25.5 Publish sla_state (pending|warning|breached|met)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="253" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" value="SLAStatus, AgingBucket" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="253" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" value="workalendar library | pandas_market_calendars | Per-jurisdiction clocks (US, UK, EU, HK, JP) | Immutable state table | Real-time dashboard" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="253" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" value="26. Escalation &amp; Threshold-Based Routing" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" value="Exception Amount, Age, Break Type" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" value="AUTO" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="371" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="1" value="26.1 Time-based escalation (T+1 analyst → T+3 lead → T+5 manager → T+15 controller → T+30 CFO) | 26.2 Amount-based ($10k self-resolve, $10k–$250k manager, $250k–$5M controller, &gt; $5M CFO + audit) | 26.3 Regulatory trigger (Reg W affiliate → Legal, CASS 7.15.33 R → FCA, 15c3-3 deficiency → DEA same-day)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="371" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="1" value="EscalationRoute" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="371" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="1" value="Rules engine (configuration-driven) | Hard-stop UX for anomalies (not warnings) | Audit trail of escalation decisions | SLA clock resets on ownership change" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="371" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="1" value="27. Maker-Checker &amp; Segregation of Duties" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="36" parent="1" value="Action Proposal (match, write-off, rule change, balance override)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="1" value="maker_user_id ≠ checker_user_id (DB-enforced)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="39" parent="1" value="HITL-T + AUTO (4-eyes enforcement)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="489" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="40" parent="1" value="27.1 Maker proposes action + justification + supporting evidence | 27.2 System blocks transition until distinct user approves | 27.3 Threshold tiers ($10k → Checker, $100k → Checker + Manager, $1M → CFO) | 27.4 Immutable approval log (user, timestamp, IP, device) | 27.5 IAM-layer segregation (dev ≠ maker &amp; checker)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="489" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="41" parent="1" value="ApprovalAuditEntry" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="489" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="42" parent="1" value="Temporal Task Token pattern | Step Functions Wait for Callback | Database RLS/row-level constraints | IAM role separation | 4-eyes enforced at DB layer" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="489" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="43" parent="1" value="28. Multi-Tenancy &amp; RBAC" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="607" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="44" parent="1" value="User Request, Tenant Context, Role" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="607" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="45" parent="1" value="tenant_id enforcement at RLS/DynamoDB conditions" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="607" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="46" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="607" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="47" parent="1" value="AUTO (IAM + DB)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="607" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="48" parent="1" value="28.1 Extract tenant_id from JWT claims + session tags | 28.2 Enforce at SQL RLS (Postgres) or condition expressions (DynamoDB) | 28.3 Validate BYOK/HYOK per-tenant (AWS KMS CMK, Azure HYOK) | 28.4 Log cross-tenant access attempts | 28.5 Regional residency enforcement" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="607" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="49" parent="1" value="TenantContext, IsolationVerified" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="607" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="50" parent="1" value="Postgres RLS policies | DynamoDB condition expressions | IAM session tags | BYOK with tenant-managed keys | Crypto-shredding on revocation | Regional data planes" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="607" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="51" parent="1" value="29. Configuration Change Control &amp; GitOps" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="725" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="52" parent="1" value="Config Proposal (matching rules, FX conventions, routing, tolerances)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="725" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="53" parent="1" value="Breaking changes require compatibility check" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="725" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="54" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="725" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="55" parent="1" value="HITL-T (2+ approvers) + AUTO (CI/CD)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="725" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="56" parent="1" value="29.1 Store rules in version-controlled repo (YAML/JSON/DSL) | 29.2 PR requires 2+ approvers + schema validation | 29.3 CI runs unit tests + replays reconciliation corpus (match-rate delta gated) | 29.4 Merge triggers Argo CD/Flux to dev → UAT → prod ring deployment (1%→5%→25%→100%)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="725" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="57" parent="1" value="ConfigDeployment, ShadowRunResults" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="725" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="58" parent="1" value="GitOps (Argo/Flux) | Shadow runs (new config vs production baseline) | Ring deployment with percentage ramp | Kill-switch via LaunchDarkly/Unleash | Config-as-code DVC/Terraform" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="725" width="260" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="📚 REFERENCE: Disaster Recovery &amp; Resilience (Steps 30-33)" id="tab-6-dr">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="5500" pageHeight="8500" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" value="📚 REFERENCE: Disaster Recovery &amp; Resilience (Steps 30-33)" style="text;fontSize=15;fontStyle=1;align=center;fillColor=none;strokeColor=none;html=1;" vertex="1">
+          <mxGeometry x="1980" y="20" width="1540" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" value="STEP" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="1980" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" value="INPUTS/SIGNALS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2150" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" value="GATE-HARD (HITL-R)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2320" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" value="GATE-CONFIDENCE (HITL-T)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2490" y="70" width="170" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" value="EXECUTION MODE" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2660" y="70" width="140" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" value="MICRO-STEPS" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="2800" y="70" width="300" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" value="OUTPUT" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3100" y="70" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" value="PROD+ (OPERABILITY/CONTROL)" style="text;fontSize=11;fontStyle=1;align=center;verticalAlign=middle;fillColor=#141414;strokeColor=#CCCCCC;html=1;fontColor=#FFFFFF;" vertex="1">
+          <mxGeometry x="3260" y="70" width="260" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" value="30. Backup &amp; PITR Strategy" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" value="Database State, Event Log" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="135" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" value="AUTO" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="135" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" value="30.1 Cross-region immutable backups (independent credentials) | 30.2 Postgres WAL archiving (35-day PITR) | 30.3 Iceberg snapshot tagging (SOX_Q4_2025 RETAIN 2555 DAYS) | 30.4 Verify restore weekly | 30.5 Document RTO/RPO per tier (warm-standby: RTO &lt;4h, RPO &lt;15m)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="135" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" value="BackupVerified, RTOMetrics" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="135" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" value="S3/GCS with lifecycle policies (hot→warm→cold→WORM) | Encrypted backups (BYOK) | Sheltered Harbor account-data escrow | Quarterly live failover drills" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="135" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" value="31. Active-Standby or Active-Active Architecture" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" value="Workload Definition, RTO/RPO Targets" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="253" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" value="AUTO (infra as code)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="253" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" value="31.1 Deploy warm-standby (secondary region scaled-down, RTO tens of minutes) OR active-active (both regions live, RTO near-zero) | 31.2 Data replication (asynchronous for active-standby, synchronous for active-active) | 31.3 Detect primary failure via health checks | 31.4 Automatic or manual failover (test quarterly)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="253" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" value="FailoverStatus" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="253" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" value="AWS Route53 health checks | Azure Traffic Manager | Multi-AZ within region + cross-region standby | Terraform/Pulumi IaC for reproducibility" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="253" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" value="32. Data Corruption Recovery (Independent from Region Failure)" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" value="Immutable Backup, Point-in-Time Target, Bitemporal Snapshots" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="371" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" value="HITL-R + AUTO (replay from backup)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="371" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="1" value="32.1 Detect corruption via data quality checks or audit anomaly detection | 32.2 Stop pipeline (fail-halt on integrity doubt) | 32.3 Restore from immutable backup to isolated environment | 32.4 Validate integrity via control totals | 32.5 Replay events from corruption-point forward OR reset to last known-good bitemporal snapshot" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="371" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="1" value="DataIntegrityRestored" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="371" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="1" value="Immutable backup storage (WORM-locked) | Bitemporal time-travel | Replayed deterministic workflows (Temporal) | Separate procedure from region failure (backup ≠ DR)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="371" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="1" value="33. Chaos Engineering &amp; Resilience Testing" style="text;fontSize=10;fontStyle=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="1980" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="36" parent="1" value="Production-like Environment, Failure Injection" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2150" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2320" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="1" value="N/A" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2490" y="489" width="170" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="39" parent="1" value="HITL-T (game day facilitator) + AUTO (chaos experiments)" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2660" y="489" width="140" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="40" parent="1" value="33.1 Kill random microservice | 33.2 Simulate slow DB (inject latency) | 33.3 Saturate network | 33.4 Observe platform behavior | 33.5 Document recovery time + validate runbooks | 33.6 Feed findings into BCP/SLA updates" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="2800" y="489" width="300" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="41" parent="1" value="ChaosReport, ResilientDesignGaps" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3100" y="489" width="160" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="42" parent="1" value="Gremlin or Chaos Mesh for infra-level faults | Fault injection in application code | Measured MTTR + comparison to SLO | Game-day scorecard" style="text;fontSize=9;fontStyle=0;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CCCCCC;html=1;whiteSpace=wrap;" vertex="1">
+          <mxGeometry x="3260" y="489" width="260" height="110" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

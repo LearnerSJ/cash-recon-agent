@@ -1,0 +1,119 @@
+@import '../../styles/tokens.css';
+
+.page {
+  min-height: calc(100vh - var(--nav-height));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  padding: var(--space-8);
+  opacity: 0;
+  animation: fadeIn 200ms ease forwards;
+}
+
+@keyframes fadeIn { to { opacity: 1; } }
+
+.card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
+  width: 100%;
+  max-width: 600px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.heading {
+  font-size: 22px;
+  font-weight: 600;
+  color: #0d2137;
+  margin: 0;
+}
+
+.subtext {
+  font-size: 14px;
+  color: #757575;
+  margin: 0;
+  margin-top: -12px;
+}
+
+.radioGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.radioRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.radioRow.selected {
+  border-color: #1e88e5;
+  background: #f0f7ff;
+}
+
+.radioRow.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.radioRow input[type='radio'] {
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: #1e88e5;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.radioRow.disabled input[type='radio'] {
+  cursor: not-allowed;
+}
+
+.radioLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #0d2137;
+  margin: 0 0 2px 0;
+}
+
+.radioDesc {
+  font-size: 13px;
+  color: #757575;
+  margin: 0;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.primaryBtn {
+  background: #1e88e5;
+  color: #ffffff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.primaryBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.primaryBtn:not(:disabled):hover { opacity: 0.88; }

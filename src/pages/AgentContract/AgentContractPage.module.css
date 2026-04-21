@@ -1,0 +1,181 @@
+@import '../../styles/tokens.css';
+
+.page {
+  min-height: calc(100vh - var(--nav-height));
+  background: var(--color-surface);
+  padding: var(--space-8);
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  animation: fadeIn 200ms ease forwards;
+}
+
+@keyframes fadeIn { to { opacity: 1; } }
+
+.inner {
+  width: 100%;
+  max-width: 680px;
+}
+
+.heading {
+  font-size: 22px;
+  font-weight: 600;
+  color: #0d2137;
+  margin: 0 0 8px 0;
+}
+
+.subtext {
+  font-size: 14px;
+  color: #757575;
+  margin: 0 0 32px 0;
+  line-height: 1.6;
+}
+
+.fileSummary {
+  background: #f5f7fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #424242;
+  margin-bottom: 24px;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px 24px;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.cardLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0d2137;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.list li {
+  font-size: 14px;
+  color: #424242;
+  line-height: 1.8;
+  padding: 0;
+}
+
+.startBtn {
+  width: 100%;
+  background: #1e88e5;
+  color: #ffffff;
+  border: none;
+  padding: 14px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: var(--font-family);
+  cursor: pointer;
+  margin-top: 24px;
+  transition: opacity 150ms ease;
+}
+
+.startBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.startBtn:not(:disabled):hover { opacity: 0.88; }
+
+/* Config name box */
+.nameBox {
+  background: #f0f7ff;
+  border: 1px solid #1e88e5;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.nameLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1565c0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.nameDisplayRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nameValue {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0d2137;
+  flex: 1;
+}
+
+.nameEditBtn {
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: #1e88e5;
+  cursor: pointer;
+  padding: 0;
+  font-family: var(--font-family);
+}
+
+.nameEditRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nameInput {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #1e88e5;
+  border-radius: 4px;
+  font-size: 15px;
+  font-family: var(--font-family);
+  color: #0d2137;
+}
+
+.nameSaveBtn {
+  background: #1e88e5;
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+.nameHint {
+  font-size: 12px;
+  color: #757575;
+  margin-top: 6px;
+}

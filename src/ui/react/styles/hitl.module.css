@@ -1,0 +1,110 @@
+/* HITL panel layouts, action button variants, and confidence indicator */
+
+.hitlPanel {
+  max-width: 720px;
+}
+
+.hitlPanel h2 {
+  margin-bottom: 1rem;
+}
+
+.hitlPanel h3 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  color: #495057;
+}
+
+/* Action button variants */
+.actionButtons {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.actionBtn {
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.actionBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.actionApprove {
+  background-color: #198754;
+  color: #fff;
+}
+
+.actionReject {
+  background-color: #dc3545;
+  color: #fff;
+}
+
+.actionEdit {
+  background-color: #0d6efd;
+  color: #fff;
+}
+
+.actionDefault {
+  background-color: #6c757d;
+  color: #fff;
+}
+
+/* Confidence indicator */
+.confidenceHigh {
+  color: #198754;
+}
+
+.confidenceMedium {
+  color: #fd7e14;
+}
+
+.confidenceLow {
+  color: #dc3545;
+}
+
+/* Form fields */
+.formField {
+  margin-bottom: 1rem;
+}
+
+.formField label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.formField input,
+.formField textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.formField textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.submitButton {
+  padding: 0.5rem 1.5rem;
+  background-color: #0d6efd;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.submitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

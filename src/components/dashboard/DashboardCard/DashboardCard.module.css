@@ -1,0 +1,10 @@
+@import '../../../styles/tokens.css';
+
+.card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 23.5px 24px 1px;
+  font-family: var(--font-family);
+  transition: opacity 150ms ease;
+}
