@@ -79,4 +79,16 @@ export const api = {
   /** POST /api/pipeline/:id/amend/:step */
   amendStep: (ingestionId, stepNumber, reason, signal) =>
     request('POST', `/api/pipeline/${ingestionId}/amend/${stepNumber}`, { reason }, signal),
+
+  /** GET /api/pipeline/:id/data */
+  getData: (ingestionId, side, view, page, signal) =>
+    request('GET', `/api/pipeline/${ingestionId}/data?side=${side}&view=${view}&page=${page ?? 0}`, null, signal),
+
+  /** POST /api/pipeline/:id/transform/interpret */
+  interpretTransform: (ingestionId, instruction, signal) =>
+    request('POST', `/api/pipeline/${ingestionId}/transform/interpret`, { instruction }, signal),
+
+  /** POST /api/pipeline/:id/transform/confirm */
+  confirmTransform: (ingestionId, rules, signal) =>
+    request('POST', `/api/pipeline/${ingestionId}/transform/confirm`, { rules }, signal),
 };

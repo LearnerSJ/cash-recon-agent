@@ -4,11 +4,11 @@
   background: #fff8e1;
   border: 0.928px solid #f9a825;
   border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-4);
+  padding: 4px var(--space-3);
   color: #f57f17;
-  font-size: var(--text-sm);
+  font-size: 11px;
   font-family: var(--font-family);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
   display: flex;
   align-items: center;
   gap: var(--space-2);

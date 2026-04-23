@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../../api/client.js';
 import styles from './HITLReviewPanel.module.css';
@@ -16,6 +16,7 @@ import styles from './HITLReviewPanel.module.css';
  */
 export function HITLReviewPanel({ stepNumber, payload, schemaColumns = [], onConfirm, onSkip, ingestionId }) {
   switch (stepNumber) {
+    case 33: return <TransformationRulesReview payload={payload} onConfirm={onConfirm} ingestionId={ingestionId} />;
     case 4:  return <AccountDiscoveryReview payload={payload} schemaColumns={schemaColumns} onConfirm={onConfirm} onSkip={onSkip} />;
     case 5:  return <SelectivenessReview    payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
     case 7:  return <ValidationRulesReview  payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
@@ -25,6 +26,336 @@ export function HITLReviewPanel({ stepNumber, payload, schemaColumns = [], onCon
     case 11: return <TestActivateReview     payload={payload} onConfirm={onConfirm} onSkip={onSkip} ingestionId={ingestionId} />;
     default: return <GenericReview          payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Step 3b — Data Preparation (chat + grid)
+// ---------------------------------------------------------------------------
+const RULE_TYPE_COLORS = {
+  FILTER:        { bg: '#fff3e0', color: '#e65100' },
+  TRANSLATION:   { bg: '#e8f5e9', color: '#2e7d32' },
+  NORMALISATION: { bg: '#e3f2fd', color: '#1565c0' },
+  ENRICHMENT:    { bg: '#f3e5f5', color: '#6a1b9a' },
+  CALCULATION:   { bg: '#fce4ec', color: '#880e4f' },
+  DEDUPLICATION: { bg: '#e0f2f1', color: '#00695c' },
+};
+
+function DataGrid({ rows, columns, maxHeight = 220 }) {
+  if (!rows?.length) return (
+    <div style={{ padding: '20px', textAlign: 'center', color: '#9e9e9e', fontSize: 13, border: '1px solid #e0e0e0', borderRadius: 6 }}>No data available — upload files to see data preview</div>
+  );
+  return (
+    <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight, border: '1px solid #e0e0e0', borderRadius: 6 }}>
+      <table style={{ borderCollapse: 'collapse', fontSize: 12, width: '100%', minWidth: columns.length * 100 }}>
+        <thead>
+          <tr style={{ background: '#f5f7fa', position: 'sticky', top: 0, zIndex: 1 }}>
+            {columns.map(col => (
+              <th key={col} style={{ padding: '6px 10px', textAlign: 'left', borderBottom: '1px solid #e0e0e0', whiteSpace: 'nowrap', fontWeight: 600, color: '#424242', fontSize: 11 }}>
+                {col}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i} style={{ background: i % 2 === 0 ? '#fff' : '#fafafa' }}>
+              {columns.map(col => (
+                <td key={col} style={{ padding: '5px 10px', borderBottom: '1px solid #f0f0f0', whiteSpace: 'nowrap', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', color: '#0d2137' }}>
+                  {row[col] ?? ''}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TransformationRulesReview({ payload, onConfirm, ingestionId }) {
+  const [rules, setRules] = useState([]);
+  const [messages, setMessages] = useState([
+    { role: 'agent', text: 'How would you like to prepare the data? Type @ to pick a column.' }
+  ]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [dataView, setDataView] = useState('raw'); // 'raw' | 'transformed'
+  const [dataSide, setDataSide] = useState('ledger');
+  const [gridData, setGridData] = useState(null);
+  const [gridLoading, setGridLoading] = useState(false);
+  const chatEndRef = useState(null)[0];
+  const [showColPicker, setShowColPicker] = useState(false);
+  const [colFilter, setColFilter] = useState('');
+  const [colPickerIdx, setColPickerIdx] = useState(0);
+  const [ruleTarget, setRuleTarget] = useState('both'); // 'ledger' | 'bank' | 'both'
+  const inputRef = useRef(null);
+
+  const loadGrid = async (side, view) => {
+    if (!ingestionId) return;
+    setGridLoading(true);
+    try {
+      const data = await api.getData(ingestionId, side, view, 0);
+      setGridData(data);
+    } catch {
+      setGridData(null);
+    }
+    setGridLoading(false);
+  };
+
+  // Load grid on mount
+  useEffect(() => { loadGrid('ledger', 'raw'); }, [ingestionId]);
+
+  const switchView = (newSide, newView) => {
+    setDataSide(newSide);
+    setDataView(newView);
+    loadGrid(newSide, newView);
+  };
+
+  const sendMessage = async () => {
+    const text = input.trim();
+    if (!text || loading) return;
+    setInput('');
+    setMessages(prev => [...prev, { role: 'user', text }]);
+    setLoading(true);
+    try {
+      const result = await api.interpretTransform(ingestionId, text);
+      if (result.rule) {
+        await handleRuleAdded(result.rule);
+      }
+      setMessages(prev => [...prev, { role: 'agent', text: result.message }]);
+    } catch {
+      setMessages(prev => [...prev, { role: 'agent', text: 'Something went wrong. Please try again.' }]);
+    }
+    setLoading(false);
+  };
+
+  const removeRule = async (ruleId) => {
+    const updated = rules.filter(r => r.ruleId !== ruleId);
+    setRules(updated);
+    try {
+      await api.confirmTransform(ingestionId, updated);
+      const nextView = updated.length > 0 ? 'transformed' : 'raw';
+      setDataView(nextView);
+      await loadGrid(dataSide, nextView);
+      window.dispatchEvent(new CustomEvent('transformRulesChanged'));
+    } catch {
+      setMessages(prev => [...prev, { role: 'agent', text: 'Failed to remove rule. Please try again.' }]);
+    }
+  };
+
+  const handleRuleAdded = async (rule) => {
+    const taggedRule = { ...rule, target: ruleTarget };
+    const updated = [...rules, taggedRule];
+    setRules(updated);
+    try {
+      await api.confirmTransform(ingestionId, updated);
+      setDataView('transformed');
+      await loadGrid(dataSide, 'transformed');
+      window.dispatchEvent(new CustomEvent('transformRulesChanged'));
+    } catch (err) {
+      console.error('[handleRuleAdded] error:', err);
+      setMessages(prev => [...prev, { role: 'agent', text: 'Failed to apply rule. Please try again.' }]);
+    }
+  };
+
+  const columns = gridData?.columns ?? [];
+  const rows = gridData?.rows ?? [];
+
+  // @ column autocomplete helpers
+  const filteredCols = columns.filter(c => c.toLowerCase().includes(colFilter.toLowerCase()));
+
+  const handleInputChange = (e) => {
+    const val = e.target.value;
+    setInput(val);
+    // Check if user just typed @ or is mid-@ query
+    const atIdx = val.lastIndexOf('@');
+    if (atIdx >= 0 && (atIdx === val.length - 1 || !/\s/.test(val.slice(atIdx + 1)))) {
+      setColFilter(val.slice(atIdx + 1));
+      setShowColPicker(true);
+      setColPickerIdx(0);
+    } else {
+      setShowColPicker(false);
+    }
+  };
+
+  const insertColumn = (colName) => {
+    const atIdx = input.lastIndexOf('@');
+    const before = atIdx >= 0 ? input.slice(0, atIdx) : input;
+    setInput(before + colName + ' ');
+    setShowColPicker(false);
+    inputRef.current?.focus();
+  };
+
+  const handleInputKeyDown = (e) => {
+    if (showColPicker && filteredCols.length > 0) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setColPickerIdx(i => Math.min(i + 1, filteredCols.length - 1)); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setColPickerIdx(i => Math.max(i - 1, 0)); return; }
+      if (e.key === 'Tab' || e.key === 'Enter') { e.preventDefault(); insertColumn(filteredCols[colPickerIdx]); return; }
+      if (e.key === 'Escape') { e.preventDefault(); setShowColPicker(false); return; }
+    }
+    if (e.key === 'Enter' && !e.shiftKey && !showColPicker) { e.preventDefault(); sendMessage(); }
+  };
+
+  return (
+    <>
+      <div className={styles.banner} role="alert">
+        ⚠️ Step 3b — Prepare your data before the agent continues. Confirm when done.
+      </div>
+      <div className={styles.panel}>
+        <h3 className={styles.title}>Data Preparation</h3>
+
+        {/* File + view toggles */}
+        <div style={{ display: 'flex', gap: 8, marginBottom: 10, alignItems: 'center' }}>
+          {['ledger', 'bank'].map(side => (
+            <button key={side} type="button"
+              onClick={() => switchView(side, dataView)}
+              style={{ padding: '4px 12px', fontSize: 12, fontWeight: 600, borderRadius: 4, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.3px',
+                border: `1px solid ${dataSide === side ? (side === 'ledger' ? '#2e7d32' : '#1565c0') : '#e0e0e0'}`,
+                background: dataSide === side ? (side === 'ledger' ? '#e8f5e9' : '#e3f2fd') : '#fff',
+                color: dataSide === side ? (side === 'ledger' ? '#2e7d32' : '#1565c0') : '#757575',
+              }}>
+              {side}
+            </button>
+          ))}
+          <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
+            {['raw', 'transformed'].map(v => (
+              <button key={v} type="button"
+                onClick={() => switchView(dataSide, v)}
+                style={{ padding: '4px 10px', fontSize: 11, borderRadius: 4, cursor: 'pointer',
+                  border: `1px solid ${dataView === v ? '#1e88e5' : '#e0e0e0'}`,
+                  background: dataView === v ? '#e3f2fd' : '#fff',
+                  color: dataView === v ? '#1565c0' : '#757575',
+                }}>
+                {v === 'raw' ? 'Raw' : 'Transformed'}
+              </button>
+            ))}
+          </div>
+          {gridData && (
+            <span style={{ fontSize: 11, color: '#9e9e9e' }}>{gridData.total?.toLocaleString()} rows</span>
+          )}
+        </div>
+
+        {/* Data grid */}
+        {gridLoading ? (
+          <div style={{ padding: 20, textAlign: 'center', color: '#9e9e9e', fontSize: 13 }}>Loading data…</div>
+        ) : (
+          <DataGrid rows={rows} columns={columns} maxHeight={220} />
+        )}
+
+        {/* Applied rule chips */}
+        {rules.length > 0 && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+            {rules.map(r => {
+              const { bg, color } = RULE_TYPE_COLORS[r.ruleType] ?? { bg: '#f5f5f5', color: '#424242' };
+              return (
+                <span key={r.ruleId} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: bg, color, fontSize: 11, fontWeight: 600, padding: '3px 8px', borderRadius: 10 }}>
+                  <span style={{ fontSize: 9, opacity: 0.7, textTransform: 'uppercase' }}>[{r.target ?? 'both'}]</span>
+                  {r.ruleName}
+                  <button type="button" onClick={() => removeRule(r.ruleId)}
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color, fontSize: 12, lineHeight: 1, padding: 0, marginLeft: 2 }}>✕</button>
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Chat */}
+        <div style={{ marginTop: 14, border: '1px solid #e0e0e0', borderRadius: 8, overflow: 'visible', position: 'relative' }}>
+          {/* Dataset target selector */}
+          <div style={{ padding: '4px 10px', background: '#f0f4f8', borderBottom: '1px solid #e0e0e0', display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
+            <span style={{ color: '#757575' }}>Apply to:</span>
+            {['ledger', 'bank', 'both'].map(target => (
+              <button key={target} type="button"
+                onClick={() => { setDataSide(target === 'both' ? 'ledger' : target); setRuleTarget(target); }}
+                style={{
+                  padding: '2px 8px', borderRadius: 10, fontSize: 10, fontWeight: 600, cursor: 'pointer',
+                  border: `1px solid ${ruleTarget === target ? '#1e88e5' : '#e0e0e0'}`,
+                  background: ruleTarget === target ? '#e3f2fd' : '#fff',
+                  color: ruleTarget === target ? '#1565c0' : '#757575',
+                }}>
+                {target.toUpperCase()}
+              </button>
+            ))}
+            <span style={{ color: '#bdbdbd', marginLeft: 4 }}>·</span>
+            <span style={{ color: '#9e9e9e' }}>{columns.length} cols · {gridData?.total?.toLocaleString() ?? 0} rows</span>
+          </div>
+          <div style={{ maxHeight: 320, overflowY: 'auto', padding: '10px 12px', background: '#fafafa', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {messages.map((m, i) => (
+              <div key={i} style={{ display: 'flex', justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start' }}>
+                <div style={{
+                  maxWidth: '80%', padding: '7px 12px', borderRadius: 10, fontSize: 13, lineHeight: 1.5,
+                  background: m.role === 'user' ? '#1e88e5' : '#fff',
+                  color: m.role === 'user' ? '#fff' : '#0d2137',
+                  border: m.role === 'agent' ? '1px solid #e0e0e0' : 'none',
+                  whiteSpace: 'pre-wrap',
+                }}>
+                  {m.text}
+                </div>
+              </div>
+            ))}
+            {loading && (
+              <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+                <div style={{ padding: '7px 12px', borderRadius: 10, fontSize: 13, background: '#fff', border: '1px solid #e0e0e0', color: '#9e9e9e' }}>
+                  Interpreting…
+                </div>
+              </div>
+            )}
+          </div>
+          <div style={{ position: 'relative', borderTop: '1px solid #e0e0e0', background: '#fff' }}>
+            {/* @ column picker dropdown */}
+            {showColPicker && filteredCols.length > 0 && (
+              <div style={{
+                position: 'absolute', bottom: '100%', left: 12, maxHeight: 180, overflowY: 'auto', width: 220,
+                background: '#fff', border: '1px solid #e0e0e0', borderRadius: 6, boxShadow: '0 -4px 12px rgba(0,0,0,0.08)',
+                zIndex: 10,
+              }}>
+                <div style={{ padding: '4px 8px', fontSize: 10, color: '#9e9e9e', borderBottom: '1px solid #f0f0f0', fontWeight: 600 }}>
+                  Columns — type to filter
+                </div>
+                {filteredCols.map((col, i) => (
+                  <div key={col}
+                    onMouseDown={(e) => { e.preventDefault(); insertColumn(col); }}
+                    style={{
+                      padding: '6px 10px', fontSize: 12, cursor: 'pointer',
+                      background: i === colPickerIdx ? '#e3f2fd' : '#fff',
+                      color: i === colPickerIdx ? '#1565c0' : '#424242',
+                      fontFamily: 'monospace',
+                    }}>
+                    {col}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div style={{ display: 'flex' }}>
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={handleInputChange}
+                onKeyDown={handleInputKeyDown}
+                onBlur={() => setTimeout(() => setShowColPicker(false), 150)}
+                placeholder='Type @ to pick a column, e.g. "filter where @Amount > 100"'
+                style={{ flex: 1, padding: '20px 12px', border: 'none', outline: 'none', fontSize: 14, fontFamily: 'var(--font-family)', background: 'transparent', minHeight: 52 }}
+              />
+              <button type="button" onClick={sendMessage} disabled={loading || !input.trim()}
+                style={{ padding: '10px 16px', background: '#1e88e5', color: '#fff', border: 'none', cursor: input.trim() ? 'pointer' : 'not-allowed', fontSize: 13, opacity: input.trim() ? 1 : 0.5, fontFamily: 'var(--font-family)' }}>
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.actions}>
+          <button className={styles.btnAccept}
+            onClick={() => onConfirm({ action: 'APPROVE', editedValue: { rules } })}>
+            Confirm &amp; Continue
+          </button>
+          {rules.length === 0 && (
+            <span style={{ fontSize: 12, color: '#9e9e9e' }}>No transformations applied — data will be used as-is.</span>
+          )}
+        </div>
+      </div>
+    </>
+  );
 }
 
 // ---------------------------------------------------------------------------

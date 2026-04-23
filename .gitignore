@@ -9,3 +9,4 @@ dist/
 *.mt940
 *.jsonl
 cash_recon_statements_50k/
+.env

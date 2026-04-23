@@ -12,29 +12,35 @@ import { api } from '../../api/client.js';
 import styles from './AgentProgress.module.css';
 
 const STEP_DEFS = [
-  { number: 1,  name: 'File Ingestion'          },
-  { number: 2,  name: 'Format Detection'         },
-  { number: 3,  name: 'Schema Profiling'         },
-  { number: 4,  name: 'Account Discovery'        },
-  { number: 5,  name: 'Selectiveness Assignment' },
-  { number: 6,  name: 'Apply Defaults'           },
-  { number: 7,  name: 'Validation Setup'         },
-  { number: 8,  name: 'Field Mapping'            },
-  { number: 9,  name: 'Tolerances & Write-offs'  },
-  { number: 10, name: 'Apply Validations'        },
-  { number: 11, name: 'Test & Activate'          },
+  { number: 1,  name: 'File Ingestion'               },
+  { number: 2,  name: 'Format Detection'              },
+  { number: 3,  name: 'Schema Profiling'              },
+  { number: 33, name: 'Data Transformation Rules'     },
+  { number: 4,  name: 'Account Discovery'             },
+  { number: 5,  name: 'Selectiveness Assignment'      },
+  { number: 6,  name: 'Apply Defaults'                },
+  { number: 7,  name: 'Validation Setup'              },
+  { number: 8,  name: 'Field Mapping'                 },
+  { number: 9,  name: 'Tolerances & Write-offs'       },
+  { number: 10, name: 'Apply Validations'             },
+  { number: 11, name: 'Test & Activate'               },
 ];
 
 const TERMINAL_STATES = new Set(['CONFIGURATION_ACTIVATED', 'DRAFT_PRODUCED', 'PIPELINE_REJECTED']);
 
 function deriveStepStatus(n, state, currentStep) {
   if (state === 'DRAFT_PRODUCED') return 'complete';
-  // Active: executing or at any gate
-  if (state === `STEP${n}_EXECUTING` ||
-      state === `STEP${n}_GATE_A_HITLR` ||
-      state === `STEP${n}_GATE_B_HITLT`) return 'active';
-  // Complete: step completed (even if gate is pending — agent already ran)
-  if (state === `STEP${n}_COMPLETED` || n < currentStep) return 'complete';
+  // Step 3b uses state prefix STEP3B
+  const stateKey = n === 33 ? '3B' : String(n);
+  if (state === `STEP${stateKey}_EXECUTING` ||
+      state === `STEP${stateKey}_GATE_A_HITLR` ||
+      state === `STEP${stateKey}_GATE_B_HITLT`) return 'active';
+  if (state === `STEP${stateKey}_COMPLETED`) return 'complete';
+  // For numeric ordering: 33 sits between 3 and 4
+  const ORDER = [1, 2, 3, 33, 4, 5, 6, 7, 8, 9, 10, 11];
+  const nIdx = ORDER.indexOf(n);
+  const curIdx = ORDER.indexOf(currentStep);
+  if (nIdx < curIdx) return 'complete';
   return 'pending';
 }
 
@@ -180,6 +186,9 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
     if (!payload && !isActive) return null;
     if (dualFileSummary) return ''; // handled by dualFileSummary
     switch (stepNum) {
+      case 33: return payload
+        ? `✓ ${payload.rules?.length ?? 0} rules proposed · ${payload.enabledCount ?? 0} enabled · Types: ${(payload.ruleTypes ?? []).join(', ')}`
+        : '⏳ Deriving transformation rules…';
       case 4: return payload
         ? `✓ Primary key: ${payload.selectedAccountKey} · Cardinality: ${Math.round((payload.cardinalityScore ?? 0) * 100)}%${payload.mergeResolution?.mergesIdentified ? ` · ${payload.mergeResolution.mergeCount} merges approved` : ''}`
         : '⏳ Discovering accounts…';
@@ -260,7 +269,7 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <span style={{ fontSize: 11, fontWeight: 600, color: '#757575', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            Step {stepNum} · {stepName}
+            {stepNum === 3 ? 'Step 3a' : stepNum === 33 ? 'Step 3b' : `Step ${stepNum}`} · {stepName}
           </span>
           {dualFileSummary ? (
             dualFileSummary
@@ -470,6 +479,153 @@ function FinalConfigCard({ draft, configName }) {
 }
 
 // ---------------------------------------------------------------------------
+// Data Tab — persistent grid with Raw/Transformed toggle
+// ---------------------------------------------------------------------------
+function DataTab({ ingestionId }) {
+  const [side, setSide] = useState('ledger');
+  const [view, setView] = useState('raw');
+  const [gridData, setGridData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(0);
+
+  const fetchData = (s, v, pg) => {
+    if (!ingestionId) return;
+    setLoading(true);
+    setGridData(null);
+    api.getData(ingestionId, s, v, pg)
+      .then(data => setGridData(data))
+      .catch(() => setGridData(null))
+      .finally(() => setLoading(false));
+  };
+
+  // Initial load
+  useEffect(() => { fetchData('ledger', 'raw', 0); }, [ingestionId]);
+
+  // Auto-refresh when transformation rules change in Step 3b
+  useEffect(() => {
+    const handler = () => fetchData(side, view, page);
+    window.addEventListener('transformRulesChanged', handler);
+    return () => window.removeEventListener('transformRulesChanged', handler);
+  });
+
+  const handleSide = (s) => { setSide(s); setPage(0); fetchData(s, view, 0); };
+  const handleView = (v) => { setView(v); setPage(0); fetchData(side, v, 0); };
+  const handlePage = (pg) => { setPage(pg); fetchData(side, view, pg); };
+
+  const columns = gridData?.columns ?? [];
+  const rows = gridData?.rows ?? [];
+  const total = gridData?.total ?? 0;
+  const pageSize = gridData?.pageSize ?? 100;
+  const rules = gridData?.transformationRules ?? [];
+
+  return (
+    <div style={{ fontFamily: 'var(--font-family)' }}>
+      {/* Controls */}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+        {['ledger', 'bank'].map(s => (
+          <button key={s} type="button" onClick={() => handleSide(s)}
+            style={{ padding: '5px 14px', fontSize: 12, fontWeight: 600, borderRadius: 4, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.3px',
+              border: `1px solid ${side === s ? (s === 'ledger' ? '#2e7d32' : '#1565c0') : '#e0e0e0'}`,
+              background: side === s ? (s === 'ledger' ? '#e8f5e9' : '#e3f2fd') : '#fff',
+              color: side === s ? (s === 'ledger' ? '#2e7d32' : '#1565c0') : '#757575',
+            }}>
+            {s}
+          </button>
+        ))}
+        <div style={{ display: 'flex', gap: 4, marginLeft: 8 }}>
+          {['raw', 'transformed'].map(v => (
+            <button key={v} type="button" onClick={() => handleView(v)}
+              style={{ padding: '5px 12px', fontSize: 12, borderRadius: 4, cursor: 'pointer',
+                border: `1px solid ${view === v ? '#1e88e5' : '#e0e0e0'}`,
+                background: view === v ? '#e3f2fd' : '#fff',
+                color: view === v ? '#1565c0' : '#757575',
+              }}>
+              {v === 'raw' ? 'Raw' : 'Transformed'}
+            </button>
+          ))}
+        </div>
+        <span style={{ fontSize: 12, color: '#9e9e9e', marginLeft: 'auto' }}>
+          {total.toLocaleString()} rows
+        </span>
+      </div>
+
+      {/* Applied rules (transformed view) */}
+      {view === 'transformed' && rules.length > 0 && (
+        <div style={{ marginBottom: 10, padding: '8px 12px', background: '#f5f7fa', borderRadius: 6, fontSize: 12 }}>
+          <span style={{ fontWeight: 600, color: '#424242', marginRight: 8 }}>Applied rules:</span>
+          {rules.map(r => (
+            <span key={r.ruleId} style={{ display: 'inline-block', background: '#e3f2fd', color: '#1565c0', padding: '2px 8px', borderRadius: 10, marginRight: 4, fontSize: 11 }}>
+              {r.ruleName}
+            </span>
+          ))}
+        </div>
+      )}
+      {view === 'transformed' && rules.length === 0 && (
+        <div style={{ marginBottom: 10, padding: '8px 12px', background: '#fff8e1', borderRadius: 6, fontSize: 12, color: '#f57f17' }}>
+          No transformation rules applied yet — complete Step 3b to add rules.
+        </div>
+      )}
+
+      {/* Grid */}
+      {loading ? (
+        <div style={{ padding: 40, textAlign: 'center', color: '#9e9e9e', fontSize: 13 }}>Loading…</div>
+      ) : columns.length === 0 ? (
+        <div style={{ padding: 40, textAlign: 'center', color: '#9e9e9e', fontSize: 13 }}>
+          Data will be available after file ingestion completes.
+        </div>
+      ) : (
+        <div style={{ overflowY: 'auto', maxHeight: 'calc(100vh - 320px)', border: '1px solid #e0e0e0', borderRadius: 8 }}>
+          <div style={{ fontSize: 11, color: '#9e9e9e', padding: '4px 12px', borderBottom: '1px solid #f0f0f0', background: '#fafafa' }}>
+            Showing {rows.length} rows (page {page + 1})
+          </div>
+          <div style={{ overflow: 'auto', maxHeight: 'calc(100vh - 360px)' }}>
+          <table style={{ borderCollapse: 'collapse', fontSize: 12, minWidth: Math.max(columns.length * 140, 800) }}>
+            <thead>
+              <tr style={{ background: '#f5f7fa' }}>
+                {columns.map(col => (
+                  <th key={col} style={{ padding: '8px 12px', textAlign: 'left', borderBottom: '1px solid #e0e0e0', whiteSpace: 'nowrap', fontWeight: 600, color: '#424242', fontSize: 11, background: '#f5f7fa' }}>
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => (
+                <tr key={i} style={{ background: i % 2 === 0 ? '#fff' : '#fafafa' }}>
+                  {columns.map(col => (
+                    <td key={col} style={{ padding: '6px 12px', borderBottom: '1px solid #f0f0f0', whiteSpace: 'nowrap', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', color: '#0d2137', fontSize: 12 }}>
+                      {row[col] ?? ''}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          </div>
+        </div>
+      )}
+
+      {/* Pagination */}
+      {total > pageSize && (
+        <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center', justifyContent: 'center' }}>
+          <button type="button" disabled={page === 0} onClick={() => handlePage(page - 1)}
+            style={{ padding: '5px 12px', border: '1px solid #e0e0e0', borderRadius: 4, background: '#fff', cursor: page === 0 ? 'not-allowed' : 'pointer', opacity: page === 0 ? 0.4 : 1, fontSize: 12 }}>
+            ← Prev
+          </button>
+          <span style={{ fontSize: 12, color: '#757575' }}>
+            {page * pageSize + 1}–{Math.min((page + 1) * pageSize, total)} of {total.toLocaleString()}
+          </span>
+          <button type="button" disabled={(page + 1) * pageSize >= total} onClick={() => handlePage(page + 1)}
+            style={{ padding: '5px 12px', border: '1px solid #e0e0e0', borderRadius: 4, background: '#fff', cursor: (page + 1) * pageSize >= total ? 'not-allowed' : 'pointer', opacity: (page + 1) * pageSize >= total ? 0.4 : 1, fontSize: 12 }}>
+            Next →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
 export function AgentProgress() {
@@ -498,14 +654,17 @@ export function AgentProgress() {
       setAuditEntries(auditRes.entries ?? []);
 
       // Fetch outputs for all steps that have completed or are active
-      // Include any step whose state appears in currentState (handles gate states too)
+      // Step 3b uses internal key 33; ordering: 1,2,3,33,4,5,6,7,8,9,10,11
+      const STEP_ORDER = [1, 2, 3, 33, 4, 5, 6, 7, 8, 9, 10, 11];
+      const curIdx = STEP_ORDER.indexOf(status.currentStep);
+      const stateKey = (n) => n === 33 ? '3B' : String(n);
       const stepsToFetch = [...new Set([
         ...STEP_DEFS.map(s => s.number).filter(n => {
           const s = status.currentState;
-          return s === `STEP${n}_COMPLETED`
-            || s === `STEP${n}_GATE_B_HITLT`
-            || s === `STEP${n}_GATE_A_HITLR`
-            || n < status.currentStep
+          return s === `STEP${stateKey(n)}_COMPLETED`
+            || s === `STEP${stateKey(n)}_GATE_B_HITLT`
+            || s === `STEP${stateKey(n)}_GATE_A_HITLR`
+            || STEP_ORDER.indexOf(n) < curIdx
             || s === 'DRAFT_PRODUCED';
         }),
         ...(status.currentStep > 0 ? [status.currentStep] : []),
@@ -585,7 +744,8 @@ export function AgentProgress() {
   }));
 
   const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
-  const [confirmedClassification, setConfirmedClassification] = useState(null); // user override
+  const [confirmedClassification, setConfirmedClassification] = useState(null);
+  const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'data' // user override
 
   const activeStepDef = STEP_DEFS.find(s => s.number === currentStep) ?? STEP_DEFS[0];
   const activityEntries = auditToActivity(auditEntries);
@@ -619,9 +779,29 @@ export function AgentProgress() {
         }
         mainRef={mainRef}
       >
+        {/* Tab bar */}
+        <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid #e0e0e0', marginBottom: 20, fontFamily: 'var(--font-family)' }}>
+          {[{ id: 'pipeline', label: 'Pipeline' }, { id: 'data', label: 'Data' }].map(tab => (
+            <button key={tab.id} type="button"
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                padding: '10px 20px', fontSize: 13, fontWeight: activeTab === tab.id ? 600 : 400,
+                border: 'none', borderBottom: `2px solid ${activeTab === tab.id ? '#1e88e5' : 'transparent'}`,
+                background: 'none', cursor: 'pointer', color: activeTab === tab.id ? '#1e88e5' : '#757575',
+                fontFamily: 'var(--font-family)', marginBottom: -1,
+              }}>
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab === 'data' ? (
+          <DataTab ingestionId={ingestionId} transformationRules={pipelineStatus?.transformationRules} />
+        ) : (
+          <>
         <div className={styles.pageHeader}>
           <h1 className={styles.pageTitle}>
-            {isDone ? 'Configuration Activated' : `Step ${currentStep}: ${activeStepDef.name}`}
+            {isDone ? 'Configuration Activated' : `Step ${currentStep === 33 ? '3b' : currentStep}: ${activeStepDef.name}`}
           </h1>
         </div>
 
@@ -719,6 +899,8 @@ export function AgentProgress() {
             { id: 'init', timestamp: '--:--:--', status: 'running', message: 'Waiting for pipeline events…' }
           ]} />
         </div>
+          </>
+        )}
       </AgentLayout>
 
       {/* HITL-R modal — Gate A — blocking overlay */}

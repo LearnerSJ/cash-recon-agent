@@ -1,56 +1,71 @@
-# Cash Recon Agent
+# 🏦 Cash Recon Agent
 
-An agentic AI prototype for cash reconciliation onboarding. Simulates a full 11-step configuration pipeline where an AI agent processes uploaded bank and ledger files, makes decisions at each step, and pauses for human review at critical gates before activating a reconciliation configuration.
+> An agentic AI prototype for cash reconciliation onboarding — built to demonstrate how AI agents can automate complex financial configuration workflows with human oversight at every critical decision point.
 
----
-
-## What it does
-
-A user uploads a ledger file and a bank statement. The agent runs them through an 11-step onboarding pipeline:
-
-| Step | Name | Type |
-|------|------|------|
-| 1 | File Ingestion | Auto |
-| 2 | Format Detection | Auto |
-| 3 | Schema Profiling | Auto |
-| 4 | Account Discovery | HITL gate |
-| 5 | Selectiveness Assignment | HITL gate |
-| 6 | Apply Defaults | Auto |
-| 7 | Validation Setup | HITL gate |
-| 8 | Field Mapping | HITL gate |
-| 9 | Tolerances & Write-offs | HITL gate |
-| 10 | Apply Validations | HITL gate |
-| 11 | Test & Activate | HITL gate |
-
-At each HITL (Human-in-the-Loop) gate the pipeline pauses, shows the agent's recommendation with evidence, and requires the user to confirm, edit, or amend before continuing. At Step 11 the user can activate the configuration, amend any previous step, or abandon the pipeline entirely.
+![Pipeline](https://img.shields.io/badge/pipeline-11%20steps-blue)
+![Stack](https://img.shields.io/badge/stack-React%2018%20%2B%20Express-61dafb)
+![Formats](https://img.shields.io/badge/file%20formats-8%20supported-green)
+![Status](https://img.shields.io/badge/status-prototype-orange)
 
 ---
 
-## Tech stack
+## ✨ Overview
 
-- **Frontend** — React 18 + Vite, CSS Modules, React Router
-- **Backend** — Express mock server (`tsx`), in-memory pipeline state
-- **File parsing** — Native parsers for CSV, pipe-delimited, TSV, MT940, BAI2, CAMT053 (XML), JSONL, and fixed-width `.txt`
-- **No component library** — all UI is hand-rolled with CSS Modules
+A user uploads a **ledger file** and a **bank statement**. An AI agent runs them through an 11-step onboarding pipeline — parsing schemas, discovering account keys, mapping fields, and configuring validation rules — pausing at each critical step for a human to review and confirm before the configuration is activated.
+
+```
+Upload Files → Agent Runs → HITL Gate → Agent Runs → HITL Gate → ... → Activate
+```
 
 ---
 
-## Supported file formats
+## 🔄 Pipeline Steps
 
-| Format | Extension | Notes |
-|--------|-----------|-------|
-| CSV | `.csv` | Comma, pipe, or semicolon delimited — auto-detected |
+| # | Step | Mode | Description |
+|---|------|------|-------------|
+| 1 | File Ingestion | 🤖 Auto | Validates integrity, computes checksum, assigns ingestion ID |
+| 2 | Format Detection | 🤖 Auto | Detects file format and encoding with confidence scoring |
+| 3 | Schema Profiling | 🤖 Auto | Extracts columns, types, row counts, and sample values |
+| 4 | Account Discovery | 👤 HITL | Agent selects primary account key — human confirms |
+| 5 | Selectiveness Assignment | 👤 HITL | Agent assigns ledger/bank feed roles — human confirms |
+| 6 | Apply Defaults | 🤖 Auto | Loads configuration template based on asset class |
+| 7 | Validation Setup | 👤 HITL | Agent enables applicable rules — human can edit |
+| 8 | Field Mapping | 👤 HITL | Agent maps ledger ↔ bank columns — human confirms pairings |
+| 9 | Tolerances & Write-offs | 👤 HITL | Business Analyst sets amount/date tolerance policy |
+| 10 | Apply Validations | 👤 HITL | Final validation configuration review |
+| 11 | Test & Activate | 👤 HITL | Dry run + full config summary — human activates |
+
+> At Step 11 the user can also **amend** any previous step or **abandon** the pipeline entirely.
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React 18, Vite, React Router |
+| Styling | CSS Modules (no component library) |
+| Backend | Express + tsx (mock server, in-memory state) |
+| File parsing | Native parsers — no external XML/CSV libraries for core formats |
+
+---
+
+## 📁 Supported File Formats
+
+| Format | Extension | Detection Method |
+|--------|-----------|-----------------|
+| CSV (comma / pipe / semicolon) | `.csv` | Auto-detects delimiter |
 | TSV | `.tsv` | Tab-delimited |
-| Fixed-width | `.txt` | Pattern-based boundary detection (no header row) |
-| MT940 | `.mt940` | SWIFT bank statement |
-| BAI2 | `.bai2` | US bank statement format |
-| CAMT.053 | `.xml` | ISO 20022 XML bank statement |
+| Fixed-width | `.txt` | Pattern-based boundary detection |
+| MT940 | `.mt940` | SWIFT tag markers (`:20:`, `:61:`) |
+| BAI2 | `.bai2` | Record code prefix (`01,`) |
+| CAMT.053 | `.xml` | ISO 20022 namespace detection |
 | JSONL | `.jsonl` | One JSON object per line |
-| Excel | `.xlsx` | Via schema inference |
+| Excel | `.xlsx` | Schema inference |
 
 ---
 
-## Getting started
+## 🚀 Getting Started
 
 ### Prerequisites
 
@@ -65,86 +80,116 @@ npm install
 
 ### Run
 
-Start the mock backend (port 3000) and the Vite dev server (port 5174) in separate terminals:
+Open two terminals:
 
 ```bash
-# Terminal 1 — backend
+# Terminal 1 — mock backend (port 3000)
 npm run server
 
-# Terminal 2 — frontend
+# Terminal 2 — frontend (port 5174)
 npm run dev
 ```
 
-Open [http://localhost:5174](http://localhost:5174).
+Then open [http://localhost:5174](http://localhost:5174)
 
 ---
 
-## Usage
+## 📖 Usage
 
-1. From the dashboard click **New Configuration**
-2. Enter a configuration name and upload both a ledger file and a bank statement file
-3. The agent runs the pipeline automatically, pausing at each HITL gate
-4. Review the agent's recommendation at each gate, edit if needed, and confirm
-5. At Step 11 review the full configuration summary and activate
-
-### Sample files
-
-Sample 50,000-row test files are available in `cash_recon_statements_50k/` (excluded from git by default):
-
-```
-ledger_statement_50k_comma.csv
-bank_statement_50k_comma.csv
-ledger_statement_50k_pipe.csv
-bank_statement_50k_pipe.csv
-ledger_statement_50k_fixedwidth.txt
-bank_statement_50k_fixedwidth.txt
-ledger_statement_50k.mt940
-bank_statement_50k.mt940
-ledger_statement_50k_camt053.xml
-bank_statement_50k_camt053.xml
-```
+1. Click **New Configuration** on the dashboard
+2. Enter a configuration name
+3. Upload a **ledger file** and a **bank statement** together
+4. Watch the agent run through Steps 1–3 automatically
+5. At each HITL gate — review the agent's recommendation, edit if needed, confirm
+6. At Step 11 — review the full configuration summary and click **Activate**
 
 ---
 
-## Project structure
+## 🗂 Project Structure
 
 ```
 src/
-├── api/              # API client (client.js) and route types
+├── api/
+│   └── client.js              # API client — all backend calls
 ├── components/
-│   ├── agent/        # HITL panels, step sidebar, activity feed, progress bar
-│   └── dashboard/    # Dashboard card
-├── context/          # AgentOnboardingContext, AgentPersonaContext
-├── data/             # Mock config
-├── engine/           # Gate evaluator, orchestrator, state machine
-├── layouts/          # AgentLayout
+│   ├── agent/
+│   │   ├── AgentActivityFeed/ # Live audit log feed
+│   │   ├── AgentToggle/       # Agent on/off toggle
+│   │   ├── FieldEvidenceTable/# Schema column evidence table
+│   │   ├── HITLReviewPanel/   # Step-specific HITL review UI
+│   │   ├── HITLRModal/        # Gate A blocking modal
+│   │   ├── ProgressBar/       # Pipeline progress bar
+│   │   ├── StepSidebar/       # Left sidebar with steps + confidence gauge
+│   │   └── TierBadge/         # AUTO / HITL badge
+│   └── dashboard/
+│       └── DashboardCard/     # Stats card
+├── context/
+│   ├── AgentOnboardingContext.jsx
+│   └── AgentPersonaContext.jsx
 ├── pages/
-│   ├── AgentContract/    # Step 0 — name the configuration
-│   ├── AgentFileInput/   # File upload
-│   ├── AgentIntent/      # Intent selection
-│   ├── AgentProgress/    # Main pipeline view (Steps 1–11)
-│   └── Dashboard/        # Home screen
-├── services/         # Bedrock client, HITL gateway, audit logger
-├── mock-server.ts    # Express mock backend — full pipeline simulation
-└── main.jsx          # App entry point
+│   ├── AgentContract/         # Step 0 — name the configuration
+│   ├── AgentFileInput/        # File upload page
+│   ├── AgentIntent/           # Intent selection
+│   ├── AgentProgress/         # Main pipeline view (Steps 1–11)
+│   └── Dashboard/             # Home screen
+├── engine/                    # Gate evaluator, orchestrator, state machine
+├── services/                  # Bedrock client, HITL gateway, audit logger
+├── mock-server.ts             # Express mock backend — full pipeline simulation
+└── main.jsx                   # App entry point
 ```
 
 ---
 
-## Key features
+## ⭐ Key Features
 
-- **Dual file upload** — ledger and bank files uploaded together; agent classifies each by filename and content
-- **Real schema extraction** — actual column names, types, and sample values parsed from uploaded files
-- **Dynamic confidence gauge** — sidebar gauge updates as each step completes, averaged across format confidence, schema completeness, cardinality, and mapping confidence
-- **HITL gates** — pipeline pauses at steps 4, 5, 7, 8, 9, 10, 11 for human review
-- **Amend & abandon** — at Step 11 the user can rewind to any previous step or abandon the pipeline with a mandatory reason
-- **Audit pack** — full audit trail of every agent action and human decision, accessible via the sidebar
-- **Cash vs non-cash** — agent classifies files and selects the appropriate configuration template (cash or non-cash)
+### 🤖 Agentic Pipeline
+The agent runs autonomously through automated steps and pauses only when human judgment is required — mimicking how a real AI agent would operate in a production reconciliation system.
+
+### 📊 Real Schema Extraction
+Actual column names, inferred types, and sample values are extracted from every uploaded file — not mocked. The agent's recommendations in Steps 4, 5, and 8 are derived from the real data.
+
+### 👤 Human-in-the-Loop Gates
+Seven HITL gates across the pipeline. Each shows the agent's recommendation with supporting evidence, confidence score, and editable fields. The user must explicitly confirm before the pipeline continues.
+
+### 🔁 Amend & Abandon
+At Step 11, if the user isn't satisfied, they can rewind to any step (4–10) to change a decision, or abandon the pipeline entirely with a mandatory reason logged to the audit trail.
+
+### 📈 Dynamic Confidence Gauge
+The sidebar gauge updates in real time as steps complete — averaged across format confidence, schema completeness, cardinality score, selectiveness confidence, and field mapping confidence.
+
+### 🗒 Audit Pack
+Every agent action and human decision is logged with timestamps. The full audit trail is accessible via the **Audit Pack** button in the sidebar.
+
+### 💵 Cash vs Non-Cash
+The agent classifies each file as cash or non-cash based on format, filename, column names, and content markers. The appropriate configuration template is selected automatically.
 
 ---
 
-## Notes
+## 📋 Sample Test Files
 
-- The backend is a mock server — all pipeline state is in-memory and resets on restart
-- No database, no cloud services, no authentication
-- Built as a proof-of-concept prototype for demonstrating agentic AI UX patterns in financial operations
+50,000-row test files are available in `cash_recon_statements_50k/` (excluded from git):
+
+```
+ledger_statement_50k_comma.csv      bank_statement_50k_comma.csv
+ledger_statement_50k_pipe.csv       bank_statement_50k_pipe.csv
+ledger_statement_50k_fixedwidth.txt bank_statement_50k_fixedwidth.txt
+ledger_statement_50k.mt940          bank_statement_50k.mt940
+ledger_statement_50k_camt053.xml    bank_statement_50k_camt053.xml
+ledger_statement_50k.bai2           bank_statement_50k.bai2
+ledger_statement_50k.jsonl          bank_statement_50k.jsonl
+```
+
+---
+
+## ⚠️ Notes
+
+- **Prototype only** — backend state is in-memory and resets on server restart
+- **No auth, no database, no cloud** — everything runs locally
+- **Mock AI** — agent decisions are deterministic heuristics, not live LLM calls
+- Built to demonstrate agentic AI UX patterns for financial operations workflows
+
+---
+
+## 📄 Licence
+
+MIT

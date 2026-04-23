@@ -1,17 +1,29 @@
+
+
+
+
 /**
  * Mock backend — simulates the full 7-step onboarding pipeline with HITL gates.
- * Steps 2, 3, 5 trigger Gate B (HITL-T) at low confidence.
- * Step 4 triggers Gate A (HITL-R) for merge approval.
- * Each step exposes micro-step progress and a live info card payload.
- * File uploads are parsed to extract real row counts and column definitions.
  */
+import 'dotenv/config';
 import express from 'express';
 import multer from 'multer';
 import { parse } from 'csv-parse/sync';
 import { v4 as uuidv4 } from 'uuid';
+import * as XLSX from 'xlsx';
+import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
 
 const app = express();
 app.use(express.json());
+
+// Bedrock client for LLM-powered instruction interpretation
+// Uses SSO profile if available, falls back to env credentials
+import { fromSSO } from '@aws-sdk/credential-provider-sso';
+
+const bedrockClient = new BedrockRuntimeClient({
+  region: process.env.AWS_REGION ?? 'eu-west-1',
+  credentials: fromSSO({ profile: 'smartstream' }),
+});
 
 // Multer — store uploaded files in memory for parsing
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
@@ -142,17 +154,44 @@ function inferType(values: string[]): { type: string; format: string | null } {
 
 function parseUploadedFile(buffer: Buffer, filename: string): ParsedFile {
   const ext = filename.split('.').pop()?.toLowerCase() ?? '';
+
+  // ── XLSX parser — binary format, parse before any text conversion ────────
+  if (ext === 'xlsx' || ext === 'xls') {
+    const wb = XLSX.read(buffer, { type: 'buffer' });
+    // Pick the sheet with the most rows (workbooks often have metadata sheets first)
+    let bestName = wb.SheetNames[0];
+    let bestCount = -1;
+    for (const n of wb.SheetNames) {
+      const count = (XLSX.utils.sheet_to_json(wb.Sheets[n]!, { defval: '' }) as unknown[]).length;
+      if (count > bestCount) { bestCount = count; bestName = n; }
+    }
+    const sheet = wb.Sheets[bestName];
+    if (!sheet) return { rowCount: 0, columns: [], detectedFormat: 'XLSX', encoding: 'BINARY', ...classifyFileToFields('XLSX', filename, '', []) };
+    const json = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false }) as Record<string, string>[];
+    const headers = json.length ? Object.keys(json[0]) : [];
+    const rowCount = json.length;
+    const columns: ParsedColumn[] = headers.map(name => {
+      const colValues = json.slice(0, 20).map(row => String(row[name] ?? '')).filter(Boolean);
+      const { type, format } = inferType(colValues);
+      const nullable = json.some(row => !row[name] || String(row[name]).trim() === '');
+      return { name: name.trim(), inferredType: type, detectedFormat: format, nullable, sampleValues: [...new Set(colValues.slice(0, 5))] };
+    });
+    return { rowCount, columns, detectedFormat: 'XLSX', encoding: 'BINARY', ...classifyFileToFields('XLSX', filename, '', columns) };
+  }
+
   const content = buffer.toString('utf-8');
 
   // ── Format detection ──────────────────────────────────────────────────────
   let detectedFormat = 'CSV';
   if (ext === 'json' || ext === 'jsonl') detectedFormat = ext === 'jsonl' ? 'JSONL' : 'JSON';
-  else if (ext === 'xml') detectedFormat = 'XML';
+  else if (ext === 'xml' || ext === 'camt053' || ext === 'camt') detectedFormat = 'XML';
   else if (ext === 'mt940' || ext === 'sta' || content.startsWith(':20:') || content.includes('\n:20:')) detectedFormat = 'MT940';
   else if (ext === 'bai2' || content.startsWith('01,')) detectedFormat = 'BAI2';
   else if (ext === 'tsv') detectedFormat = 'TSV';
   else if (ext === 'txt') detectedFormat = 'FIXED_WIDTH';
   else if (content.split('\n')[0]?.split('\t').length > 2) detectedFormat = 'TSV';
+  // Content-based XML detection for any extension
+  if (detectedFormat === 'CSV' && (content.trimStart().startsWith('<?xml') || content.trimStart().startsWith('<Document'))) detectedFormat = 'XML';
 
   // ── Fixed-width parser (.txt) — pattern-based boundary detection ─────────
   // Scans sample rows for known patterns (dates, DC indicators, amounts, refs)
@@ -371,24 +410,109 @@ function parseUploadedFile(buffer: Buffer, filename: string): ParsedFile {
     }
   }
 
-  // ── XML parser ────────────────────────────────────────────────────────────
+  // ── CAMT.053 parser ─────────────────────────────────────────────────────
   if (detectedFormat === 'XML') {
-    // Detect CAMT.053 (bank statement XML)
     const isCamt = content.includes('urn:iso:std:iso:20022') || content.includes('camt.053');
-    if (isCamt) detectedFormat = 'CAMT053';
+    if (isCamt) {
+      detectedFormat = 'CAMT053';
+
+      // Use split instead of regex to avoid catastrophic backtracking on large files
+      const ntryParts = content.split('<Ntry>');
+      const rowCount = ntryParts.length > 1 ? ntryParts.length - 1 : 1;
+
+      // Extract header from content before first <Ntry>
+      const header = ntryParts[0] ?? '';
+
+      const hdrMsgId    = header.match(/<MsgId>([^<]+)<\/MsgId>/)?.[1]?.trim() ?? '';
+      const hdrCreDtTm  = header.match(/<CreDtTm>([^<]+)<\/CreDtTm>/)?.[1]?.trim() ?? '';
+      const hdrAddtlInf = header.match(/<AddtlInf>([^<]+)<\/AddtlInf>/)?.[1]?.trim() ?? '';
+      const hdrId       = header.match(/<Stmt>[^]*?<Id>([^<]+)<\/Id>/)?.[1]?.trim()
+                       ?? header.match(/<Id>([^<]+)<\/Id>/)?.[1]?.trim() ?? '';
+      const hdrSeqNb    = header.match(/<ElctrncSeqNb>([^<]+)<\/ElctrncSeqNb>/)?.[1]?.trim() ?? '';
+      const hdrFrDtTm   = header.match(/<FrDtTm>([^<]+)<\/FrDtTm>/)?.[1]?.trim() ?? '';
+      const hdrToDtTm   = header.match(/<ToDtTm>([^<]+)<\/ToDtTm>/)?.[1]?.trim() ?? '';
+      const hdrIBAN     = header.match(/<IBAN>([^<]+)<\/IBAN>/)?.[1]?.trim() ?? '';
+      const hdrCcy      = header.match(/<Ccy>([^<]+)<\/Ccy>/)?.[1]?.trim() ?? '';
+      const hdrNm       = header.match(/<Nm>([^<]+)<\/Nm>/)?.[1]?.trim() ?? '';
+
+      // Extract balances using split
+      let hdrOpBal = '';
+      let hdrClBal = '';
+      const balParts = header.split('<Bal>');
+      for (let bi = 1; bi < balParts.length; bi++) {
+        const balEnd = balParts[bi].indexOf('</Bal>');
+        const balBlock = balEnd >= 0 ? balParts[bi].slice(0, balEnd) : balParts[bi];
+        const balAmt = balBlock.match(/<Amt[^>]*>([^<]+)<\/Amt>/)?.[1]?.trim() ?? '';
+        if (balBlock.includes('OPBD')) hdrOpBal = balAmt;
+        if (balBlock.includes('CLBD')) hdrClBal = balAmt;
+      }
+
+      const columns: ParsedColumn[] = [
+        { name: 'MsgId',          inferredType: 'STRING',  detectedFormat: null,          nullable: false, sampleValues: [hdrMsgId].filter(Boolean) },
+        { name: 'CreDtTm',        inferredType: 'DATETIME', detectedFormat: 'ISO-8601',   nullable: false, sampleValues: [hdrCreDtTm].filter(Boolean) },
+        { name: 'AddtlInf',       inferredType: 'STRING',  detectedFormat: null,          nullable: true,  sampleValues: [hdrAddtlInf].filter(Boolean) },
+        { name: 'Id',             inferredType: 'STRING',  detectedFormat: null,          nullable: false, sampleValues: [hdrId].filter(Boolean) },
+        { name: 'ElctrncSeqNb',   inferredType: 'INTEGER', detectedFormat: null,          nullable: false, sampleValues: [hdrSeqNb].filter(Boolean) },
+        { name: 'FrDtTm',         inferredType: 'DATETIME', detectedFormat: 'ISO-8601',   nullable: false, sampleValues: [hdrFrDtTm].filter(Boolean) },
+        { name: 'ToDtTm',         inferredType: 'DATETIME', detectedFormat: 'ISO-8601',   nullable: false, sampleValues: [hdrToDtTm].filter(Boolean) },
+        { name: 'IBAN',           inferredType: 'STRING',  detectedFormat: null,          nullable: false, sampleValues: [hdrIBAN].filter(Boolean) },
+        { name: 'AccountCcy',     inferredType: 'STRING',  detectedFormat: null,          nullable: false, sampleValues: [hdrCcy].filter(Boolean) },
+        { name: 'AccountNm',      inferredType: 'STRING',  detectedFormat: null,          nullable: true,  sampleValues: [hdrNm].filter(Boolean) },
+        { name: 'OpeningBalance',  inferredType: 'DECIMAL', detectedFormat: 'CURRENCY',   nullable: false, sampleValues: [hdrOpBal].filter(Boolean) },
+        { name: 'ClosingBalance',  inferredType: 'DECIMAL', detectedFormat: 'CURRENCY',   nullable: false, sampleValues: [hdrClBal].filter(Boolean) },
+        { name: 'Amount',         inferredType: 'DECIMAL', detectedFormat: 'CURRENCY',    nullable: false, sampleValues: [] },
+        { name: 'Currency',       inferredType: 'STRING',  detectedFormat: null,          nullable: false, sampleValues: [] },
+        { name: 'CdtDbtInd',     inferredType: 'STRING',  detectedFormat: null,          nullable: false, sampleValues: [] },
+        { name: 'BookingDate',    inferredType: 'DATE',    detectedFormat: 'YYYY-MM-DD',  nullable: false, sampleValues: [] },
+        { name: 'ValueDate',     inferredType: 'DATE',    detectedFormat: 'YYYY-MM-DD',  nullable: false, sampleValues: [] },
+        { name: 'InstrId',       inferredType: 'STRING',  detectedFormat: null,          nullable: true,  sampleValues: [] },
+        { name: 'EndToEndId',    inferredType: 'STRING',  detectedFormat: null,          nullable: true,  sampleValues: [] },
+        { name: 'Description',   inferredType: 'STRING',  detectedFormat: null,          nullable: true,  sampleValues: [] },
+      ];
+
+      // Fill entry-level sample values from first few entries
+      for (let ei = 1; ei <= Math.min(5, ntryParts.length - 1); ei++) {
+        const endIdx = ntryParts[ei].indexOf('</Ntry>');
+        const entry = endIdx >= 0 ? ntryParts[ei].slice(0, endIdx) : ntryParts[ei];
+        const amt = entry.match(/<Amt[^>]*>([^<]+)<\/Amt>/)?.[1]?.trim();
+        const ccy = entry.match(/<Amt\s+Ccy="([^"]+)"/)?.[1]?.trim();
+        const cdi = entry.match(/<CdtDbtInd>([^<]+)<\/CdtDbtInd>/)?.[1]?.trim();
+        const bd  = entry.match(/<BookgDt>[^<]*<Dt>([^<]+)<\/Dt>/)?.[1]?.trim();
+        const vd  = entry.match(/<ValDt>[^<]*<Dt>([^<]+)<\/Dt>/)?.[1]?.trim();
+        const iid = entry.match(/<InstrId>([^<]+)<\/InstrId>/)?.[1]?.trim();
+        const e2e = entry.match(/<EndToEndId>([^<]+)<\/EndToEndId>/)?.[1]?.trim();
+        const desc = entry.match(/<Ustrd>([^<]+)<\/Ustrd>/)?.[1]?.trim();
+        if (amt)  columns[12].sampleValues.push(amt);
+        if (ccy)  columns[13].sampleValues.push(ccy);
+        if (cdi)  columns[14].sampleValues.push(cdi);
+        if (bd)   columns[15].sampleValues.push(bd);
+        if (vd)   columns[16].sampleValues.push(vd);
+        if (iid)  columns[17].sampleValues.push(iid);
+        if (e2e)  columns[18].sampleValues.push(e2e);
+        if (desc) columns[19].sampleValues.push(desc);
+      }
+
+      return { rowCount, columns, detectedFormat, encoding: 'UTF-8', ...classifyFileToFields(detectedFormat, filename, content, columns) };
+    }
+  }
+
+  // ── Generic XML parser ────────────────────────────────────────────────────
+  if (detectedFormat === 'XML') {
 
     // Count entries (rows)
     const rowCount = (content.match(/<Ntry>/g) ?? content.match(/<TxDtls>/g) ?? content.match(/<transaction>/gi) ?? []).length || 1;
 
-    // Extract leaf tag names and their values from the XML
+    // Extract leaf tag names, values, and occurrence counts from the XML
     // Match <TagName>value</TagName> patterns (leaf nodes only)
     const leafRe = /<([A-Za-z][A-Za-z0-9]*)(?:\s[^>]*)?>([^<]{1,80})<\/\1>/g;
     const tagValueMap = new Map<string, string[]>();
+    const tagFreqMap = new Map<string, number>();
     let lm: RegExpExecArray | null;
     while ((lm = leafRe.exec(content)) !== null) {
       const tag = lm[1];
       const val = lm[2].trim();
       if (!val) continue;
+      tagFreqMap.set(tag, (tagFreqMap.get(tag) ?? 0) + 1);
       if (!tagValueMap.has(tag)) tagValueMap.set(tag, []);
       const arr = tagValueMap.get(tag)!;
       if (arr.length < 5) arr.push(val);
@@ -398,8 +522,9 @@ function parseUploadedFile(buffer: Buffer, filename: string): ParsedFile {
     const allTagMatches = content.match(/<([A-Za-z][A-Za-z0-9]*)[^>/]*>/g) ?? [];
     const allTagNames = [...new Set(allTagMatches.map(t => t.replace(/<([A-Za-z][A-Za-z0-9]*).*/, '$1')))];
 
-    // Prefer leaf tags with values; fall back to all tags, limit to 15
-    const leafTags = [...tagValueMap.keys()];
+    // Prefer tags that appear once per entry (transaction-level) over header-only tags.
+    // Sort leaf tags by frequency (desc) so entry-level fields like Amt/CdtDbtInd come first.
+    const leafTags = [...tagValueMap.keys()].sort((a, b) => (tagFreqMap.get(b) ?? 0) - (tagFreqMap.get(a) ?? 0));
     const tagNames = leafTags.length > 0
       ? leafTags.slice(0, 15)
       : allTagNames.slice(0, 15);
@@ -537,6 +662,11 @@ interface PipelineRecord {
   bankFile?: { fileName: string; fileSize: number };
   parsedLedger?: ParsedFile;
   parsedBank?: ParsedFile;
+  // Raw rows stored for Data tab preview (up to 1000 rows each)
+  ledgerRows?: Record<string, string>[];
+  bankRows?: Record<string, string>[];
+  // Confirmed transformation rules from step 3b
+  transformationRules?: TransformRule[];
   currentState: string;
   currentStep: number;
   createdAt: string; updatedAt: string; version: number;
@@ -546,6 +676,23 @@ interface PipelineRecord {
   auditLog: AuditEntry[];
   hitlPayload?: unknown;
   hitlTriggered: Record<number, boolean>;
+}
+
+interface TransformRule {
+  ruleId: string;
+  ruleType: 'FILTER' | 'ENRICHMENT' | 'TRANSLATION' | 'NORMALISATION' | 'CALCULATION' | 'DEDUPLICATION';
+  ruleName: string;
+  description: string;
+  operation: {
+    type: string;
+    column?: string;
+    value?: string;
+    operator?: string;
+    targetColumn?: string;
+    expression?: string;
+    format?: string;
+  };
+  enabled: boolean;
 }
 
 const pipelines = new Map<string, PipelineRecord>();
@@ -577,11 +724,11 @@ const MICRO_STEPS: Record<number, Array<{ id: string; label: string; model?: str
     { id: '2.5', label: 'Select highest-scoring format' },
   ],
   3: [
-    { id: '3.1', label: 'Extract column definitions' },
-    { id: '3.2', label: 'Sample representative rows' },
-    { id: '3.3', label: 'Infer column types', model: 'Claude Haiku' },
-    { id: '3.4', label: 'Detect date/currency/numeric formats' },
-    { id: '3.5', label: 'Evaluate completeness', model: 'Claude Sonnet' },
+    { id: '3a.1', label: 'Extract column definitions' },
+    { id: '3a.2', label: 'Sample representative rows' },
+    { id: '3a.3', label: 'Infer column types', model: 'Claude Haiku' },
+    { id: '3a.4', label: 'Detect date/currency/numeric formats' },
+    { id: '3a.5', label: 'Evaluate completeness', model: 'Claude Sonnet' },
   ],
   4: [
     { id: '4.1', label: 'Detect candidate account keys', model: 'Claude Haiku' },
@@ -640,6 +787,17 @@ const MICRO_STEPS: Record<number, Array<{ id: string; label: string; model?: str
   ],
 };
 
+const MICRO_STEPS_3B = [
+  { id: '3b.1', label: 'Detect filterable columns', model: 'Claude Haiku' },
+  { id: '3b.2', label: 'Propose row filter rules', model: 'Claude Haiku' },
+  { id: '3b.3', label: 'Detect enrichment opportunities', model: 'Claude Sonnet' },
+  { id: '3b.4', label: 'Propose sign/DC translations' },
+  { id: '3b.5', label: 'Propose date normalisation rules' },
+  { id: '3b.6', label: 'Propose amount calculations', model: 'Claude Sonnet' },
+  { id: '3b.7', label: 'Assess deduplication strategy' },
+  { id: '3b.8', label: 'Assemble transformation ruleset' },
+];
+
 // ---------------------------------------------------------------------------
 // Info card payloads per step (shown on RHS)
 // ---------------------------------------------------------------------------
@@ -667,7 +825,7 @@ function buildInfoCard(step: number, fileName: string, p?: PipelineRecord): Reco
       ],
     };
     case 3: return {
-      title: 'Schema Profiling',
+      title: 'Step 3a · Schema Profiling',
       mode: 'AUTO — Claude Haiku + Sonnet',
       fields: [
         { label: 'Columns Detected', value: '5' },
@@ -675,6 +833,16 @@ function buildInfoCard(step: number, fileName: string, p?: PipelineRecord): Reco
         { label: 'Completeness Score', value: '94%' },
         { label: 'Key Types', value: 'STRING, DATE, DECIMAL' },
         { label: 'Gate B', value: 'PASS — completeness ≥ threshold' },
+      ],
+    };
+    case 33: return {  // internal key for 3b info card
+      title: 'Step 3b · Data Transformation Rules',
+      mode: 'HITL-T — Claude Haiku + Sonnet',
+      fields: [
+        { label: 'Filters Proposed', value: 'Checking…' },
+        { label: 'Enrichments', value: 'Checking…' },
+        { label: 'Translations', value: 'Checking…' },
+        { label: 'Gate B', value: '⚠️ TRIGGERED — human must confirm transformation rules' },
       ],
     };
     case 4: {
@@ -835,12 +1003,464 @@ function inferFieldMapping(colName: string): { field: string; confidence: number
   return { field: 'unmapped', confidence: 0.40 };
 }
 
+// ---------------------------------------------------------------------------
+// LLM-powered transformation instruction interpreter
+// Uses Claude Haiku via Bedrock to parse natural language into TransformRule.
+// Falls back to regex parsing if Bedrock is unavailable.
+// ---------------------------------------------------------------------------
+async function interpretInstructionLLM(instruction: string, columns: string[], parsedColumns?: ParsedColumn[]): Promise<{ rule: TransformRule | null; message: string }> {
+  // Build column schema with types and sample values for the LLM
+  const colSchema = (parsedColumns ?? []).map(c => ({
+    name: c.name,
+    type: c.inferredType,
+    samples: c.sampleValues.slice(0, 3),
+  }));
+  const colSchemaStr = colSchema.length > 0
+    ? colSchema.map(c => `- ${c.name} (${c.type})${c.samples.length ? ': e.g. ' + c.samples.join(', ') : ''}`).join('\n')
+    : columns.map(c => `- ${c}`).join('\n');
+
+  const systemPrompt = `You are a data transformation assistant that converts natural language instructions into structured JSON rules.
+
+CRITICAL RULES:
+1. Column names MUST be copied exactly as-is from the available columns list. Never rename, translate, or paraphrase column names.
+2. Filter values MUST use the actual data values as shown in the sample values. For example if CdtDbtInd samples show "DBIT" and "CRDT", use those exact values.
+3. Values MUST match the column's data type: use numbers (no quotes) for DECIMAL/INTEGER columns, use strings (quoted) for STRING/DATE columns.
+4. Respond with ONLY a raw JSON object. No markdown fences, no explanation, no text before or after the JSON.
+
+Available columns with types and sample values:
+${colSchemaStr}
+
+Supported rule types:
+- FILTER_EQ: {"type":"FILTER_EQ","column":"<col>","value":"<val>"}
+- FILTER_NEQ: {"type":"FILTER_NEQ","column":"<col>","value":"<val>"}
+- FILTER_GT: {"type":"FILTER_GT","column":"<col>","value":"<val>"}
+- FILTER_LT: {"type":"FILTER_LT","column":"<col>","value":"<val>"}
+- FILTER_GTE: {"type":"FILTER_GTE","column":"<col>","value":"<val>"}
+- FILTER_LTE: {"type":"FILTER_LTE","column":"<col>","value":"<val>"}
+- FILTER_AND: {"type":"FILTER_AND","conditions":[{"column":"<col>","op":"eq|neq|gt|lt|gte|lte","value":"<val>"},...]}
+- FILTER_OR: {"type":"FILTER_OR","conditions":[{"column":"<col>","op":"eq|neq|gt|lt|gte|lte","value":"<val>"},...]}
+- FILTER_BALANCE_ROWS: {"type":"FILTER_BALANCE_ROWS","column":"<col>"}
+- SIGN_FROM_DC: {"type":"SIGN_FROM_DC","column":"<amountCol>","value":"<dcCol>"}
+- DERIVE_COLUMN: {"type":"DERIVE_COLUMN","targetColumn":"<name>","expression":"<expr>"}
+- NORMALISE_DATE: {"type":"NORMALISE_DATE","format":"YYYY-MM-DD"}
+- UPPERCASE: {"type":"UPPERCASE","column":"<col>"}
+- LOWERCASE: {"type":"LOWERCASE","column":"<col>"}
+- TRIM: {"type":"TRIM","column":"<col>"}
+- DEDUP: {"type":"DEDUP","column":"<col>"}
+- RUNNING_BALANCE: {"type":"RUNNING_BALANCE"}
+
+Response format:
+{"ruleType":"<type>","ruleName":"<short name>","description":"<human description>","operation":{...}}
+
+If you cannot interpret, respond:
+{"ruleType":null,"message":"<helpful suggestion>"}`;
+
+  const userMessage = instruction;
+
+  try {
+    const body = JSON.stringify({
+      anthropic_version: 'bedrock-2023-05-31',
+      max_tokens: 300,
+      temperature: 0,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMessage }],
+    });
+
+    const MODEL_IDS = (process.env.BEDROCK_MODEL_ID ?? '').split(',').filter(Boolean);
+    if (MODEL_IDS.length === 0) {
+      MODEL_IDS.push(
+        'eu.anthropic.claude-haiku-4-5-20251001-v1:0',
+        'eu.anthropic.claude-sonnet-4-5-20250929-v1:0',
+        'eu.anthropic.claude-3-7-sonnet-20250219-v1:0',
+      );
+    }
+
+    let lastErr: Error | null = null;
+    for (const modelId of MODEL_IDS) {
+      try {
+        const command = new InvokeModelCommand({
+          modelId,
+          contentType: 'application/json',
+          accept: 'application/json',
+          body,
+        });
+
+        const response = await bedrockClient.send(command);
+        const responseBody = JSON.parse(new TextDecoder().decode(response.body));
+        const rawText = responseBody.content?.[0]?.text?.trim() ?? '';
+        // Strip markdown code fences if present
+        const text = rawText.replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
+
+        const parsed = JSON.parse(text);
+
+        if (!parsed.ruleType || parsed.ruleType === null) {
+          return { rule: null, message: parsed.message ?? 'I couldn\'t interpret that. Try describing what you want to do with the data.' };
+        }
+
+        const rule: TransformRule = {
+          ruleId: `${parsed.ruleType}-${Date.now()}`,
+          ruleType: parsed.ruleType,
+          ruleName: parsed.ruleName ?? `${parsed.ruleType} rule`,
+          description: parsed.description ?? '',
+          operation: parsed.operation,
+          enabled: true,
+        };
+
+        return { rule, message: `Applied: ${parsed.description ?? parsed.ruleName}` };
+      } catch (e) {
+        lastErr = e as Error;
+        const msg = lastErr.message ?? '';
+        // Only retry on model-not-found or legacy errors; stop on auth/other errors
+        if (!msg.includes('Legacy') && !msg.includes('model identifier is invalid')) break;
+      }
+    }
+    console.log('[LLM] Bedrock call failed, falling back to regex parser:', lastErr?.message);
+    return interpretInstructionRegex(instruction, columns);
+  } catch (outerErr) {
+    console.log('[LLM] Unexpected error, falling back to regex parser:', (outerErr as Error).message);
+    return interpretInstructionRegex(instruction, columns);
+  }
+}
+
+// Regex-based fallback parser
+function interpretInstructionRegex(instruction: string, columns: string[]): { rule: TransformRule | null; message: string } {
+  const text = instruction.toLowerCase().trim();
+  const original = instruction.trim();
+  const colMatch = (hint: string) => columns.find(c => c.toLowerCase().includes(hint.toLowerCase())) ?? hint;
+
+  // Natural language: "show me only debit/credit transactions", "only debits", "keep credits"
+  const debitCreditRe = /(?:show|only|keep|filter|just)\s+(?:me\s+)?(?:only\s+)?(?:the\s+)?(debit|credit|dbit|crdt)\s*(?:transactions?|rows?|entries?)?/i;
+  const dcMatch = text.match(debitCreditRe);
+  if (dcMatch) {
+    const dcCol = colMatch('CdtDbt') || colMatch('debit') || colMatch('DC');
+    const val = dcMatch[1].toUpperCase().startsWith('D') ? 'DBIT' : 'CRDT';
+    return {
+      rule: {
+        ruleId: `FILTER-${Date.now()}`, ruleType: 'FILTER',
+        ruleName: `Filter: ${dcCol} = ${val}`,
+        description: `Keep only ${val === 'DBIT' ? 'debit' : 'credit'} transactions.`,
+        operation: { type: 'FILTER_EQ', column: dcCol, value: val },
+        enabled: true,
+      },
+      message: `Added filter: keep only ${val === 'DBIT' ? 'debit' : 'credit'} transactions (${dcCol} = ${val}).`,
+    };
+  }
+
+  // Natural language: "remove/exclude/delete rows where X = Y" or "only keep X = Y"
+  // FILTER: "filter where X = Y", "exclude rows where X = Y", "remove rows where X is Y"
+  const filterRe = /(?:filter|exclude|remove|keep|show|only)\s+(?:me\s+)?(?:rows?\s+)?(?:where|when|if|with|that\s+have)?\s*(\w+)\s*(?:=|is|equals?|==)\s*['""\u201c\u201d]?([^'""\u201c\u201d\s]+)['""\u201c\u201d]?/i;
+  const filterMatch = original.match(filterRe);
+  if (filterMatch) {
+    const col = colMatch(filterMatch[1]);
+    const val = filterMatch[2]; // preserve original case
+    return {
+      rule: {
+        ruleId: `FILTER-${Date.now()}`, ruleType: 'FILTER',
+        ruleName: `Filter: ${col} = ${val}`,
+        description: `Keep only rows where ${col} equals "${val}" (case-insensitive).`,
+        operation: { type: 'FILTER_EQ', column: col, value: val },
+        enabled: true,
+      },
+      message: `Added filter: keep rows where ${col} = "${val}".`,
+    };
+  }
+
+  // FILTER with comparison operators: >, <, >=, <=, !=
+  const compareRe = /(?:filter|exclude|remove|keep|show|only)\s+(?:me\s+)?(?:rows?\s+)?(?:where|when|if|with|that\s+have)?\s*(\w+)\s*(>=|<=|!=|>|<)\s*['""\u201c\u201d]?([^'""\u201c\u201d\s]+)['""\u201c\u201d]?/i;
+  const compareMatch = original.match(compareRe);
+  if (compareMatch) {
+    const col = colMatch(compareMatch[1]);
+    const op = compareMatch[2];
+    const val = compareMatch[3];
+    const opNames: Record<string, string> = { '>': 'GT', '<': 'LT', '>=': 'GTE', '<=': 'LTE', '!=': 'NEQ' };
+    const opLabels: Record<string, string> = { '>': 'greater than', '<': 'less than', '>=': 'at least', '<=': 'at most', '!=': 'not equal to' };
+    const opType = `FILTER_${opNames[op] ?? 'GT'}`;
+    return {
+      rule: {
+        ruleId: `FILTER-${Date.now()}`, ruleType: 'FILTER',
+        ruleName: `Filter: ${col} ${op} ${val}`,
+        description: `Keep only rows where ${col} is ${opLabels[op] ?? op} ${val}.`,
+        operation: { type: opType, column: col, value: val },
+        enabled: true,
+      },
+      message: `Added filter: keep rows where ${col} ${op} ${val}.`,
+    };
+  }
+
+  // FILTER exclude: "exclude balance rows", "remove header rows"
+  if (/exclude\s+balance\s+rows?|remove\s+balance\s+rows?/i.test(text)) {
+    const balCol = colMatch('balance');
+    return {
+      rule: {
+        ruleId: `FILTER-${Date.now()}`, ruleType: 'FILTER',
+        ruleName: 'Exclude balance rows',
+        description: 'Remove opening/closing balance rows before matching.',
+        operation: { type: 'FILTER_BALANCE_ROWS', column: balCol },
+        enabled: true,
+      },
+      message: 'Added filter: balance rows will be excluded.',
+    };
+  }
+
+  // ENRICHMENT: "create column X = Y", "add column X as Y", "derive X from Y"
+  const enrichRe = /(?:create|add|derive|calculate)\s+(?:column\s+)?(\w+)\s*(?:=|as|from)\s+(.+)/i;
+  const enrichMatch = original.match(enrichRe);
+  if (enrichMatch) {
+    const targetCol = enrichMatch[1];
+    const expr = enrichMatch[2].trim();
+    return {
+      rule: {
+        ruleId: `ENRICH-${Date.now()}`, ruleType: 'ENRICHMENT',
+        ruleName: `Derive ${targetCol}`,
+        description: `Create new column "${targetCol}" = ${expr}.`,
+        operation: { type: 'DERIVE_COLUMN', targetColumn: targetCol, expression: expr },
+        enabled: true,
+      },
+      message: `Added enrichment: new column "${targetCol}" = ${expr}.`,
+    };
+  }
+
+  // TRANSLATION: "sign amount from DC", "multiply X by -1 where Y is Z"
+  if (/sign\s+amount|multiply.*by\s+-?1|apply\s+dc\s+sign|negate/i.test(text)) {
+    const amtCol = colMatch('amount');
+    const dcCol = colMatch('debit');
+    return {
+      rule: {
+        ruleId: `TRANS-${Date.now()}`, ruleType: 'TRANSLATION',
+        ruleName: 'Sign amount from DC indicator',
+        description: `Multiply ${amtCol} by -1 where ${dcCol} = DBIT to produce signed net amount.`,
+        operation: { type: 'SIGN_FROM_DC', column: amtCol, value: dcCol },
+        enabled: true,
+      },
+      message: `Added translation: ${amtCol} will be signed using ${dcCol}.`,
+    };
+  }
+
+  // NORMALISATION: "normalise dates", "standardise date format", "uppercase X"
+  if (/normalise\s+dates?|standardise\s+dates?|normalize\s+dates?|date.*iso|iso.*date/i.test(text)) {
+    const dateCols = columns.filter(c => /date|dt/i.test(c));
+    return {
+      rule: {
+        ruleId: `NORM-${Date.now()}`, ruleType: 'NORMALISATION',
+        ruleName: 'Normalise dates to ISO 8601',
+        description: `Standardise ${dateCols.join(', ') || 'date columns'} to YYYY-MM-DD format.`,
+        operation: { type: 'NORMALISE_DATE', format: 'YYYY-MM-DD' },
+        enabled: true,
+      },
+      message: 'Added normalisation: dates will be standardised to YYYY-MM-DD.',
+    };
+  }
+
+  const uppercaseRe = /uppercase\s+(\w+)|convert\s+(\w+)\s+to\s+uppercase/i;
+  const uppercaseMatch = text.match(uppercaseRe);
+  if (uppercaseMatch) {
+    const col = colMatch(uppercaseMatch[1] ?? uppercaseMatch[2]);
+    return {
+      rule: {
+        ruleId: `NORM-${Date.now()}`, ruleType: 'NORMALISATION',
+        ruleName: `Uppercase ${col}`,
+        description: `Convert all values in ${col} to uppercase.`,
+        operation: { type: 'UPPERCASE', column: col },
+        enabled: true,
+      },
+      message: `Added normalisation: ${col} will be uppercased.`,
+    };
+  }
+
+  // DEDUPLICATION: "remove duplicates", "deduplicate by X"
+  if (/remove\s+duplicates?|deduplicate|dedup/i.test(text)) {
+    const dedupRe = /(?:by|on|using)\s+(\w+)/i;
+    const dedupMatch = text.match(dedupRe);
+    const col = dedupMatch ? colMatch(dedupMatch[1]) : (colMatch('ref') ?? columns[0]);
+    return {
+      rule: {
+        ruleId: `DEDUP-${Date.now()}`, ruleType: 'DEDUPLICATION',
+        ruleName: `Deduplicate by ${col}`,
+        description: `Flag and remove duplicate rows based on ${col}.`,
+        operation: { type: 'DEDUP', column: col },
+        enabled: true,
+      },
+      message: `Added deduplication: duplicates detected by ${col} will be removed.`,
+    };
+  }
+
+  // CALCULATION: "calculate running balance", "sum X"
+  if (/running\s+balance|cumulative\s+balance/i.test(text)) {
+    return {
+      rule: {
+        ruleId: `CALC-${Date.now()}`, ruleType: 'CALCULATION',
+        ruleName: 'Running balance validation',
+        description: 'Verify OpeningBalance + sum(NetAmount) = ClosingBalance.',
+        operation: { type: 'RUNNING_BALANCE' },
+        enabled: true,
+      },
+      message: 'Added calculation: running balance will be validated.',
+    };
+  }
+
+  return {
+    rule: null,
+    message: `I couldn't interpret that instruction. Try something like:\n• "filter rows where DebitCredit = DBIT"\n• "create NetAmount = Amount × DC sign"\n• "normalise dates to ISO 8601"\n• "remove duplicates by TxnRef"`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Evaluate a single condition for compound filters
+function evalCondition(row: Record<string, string>, cond: { column: string; op: string; value: string | number }): boolean {
+  const cellVal = row[cond.column] ?? '';
+  const cmpVal = String(cond.value ?? '');
+  switch (cond.op) {
+    case 'eq': return cellVal.trim().toLowerCase() === cmpVal.toLowerCase();
+    case 'neq': return cellVal.trim().toLowerCase() !== cmpVal.toLowerCase();
+    case 'gt': return parseFloat(cellVal) > parseFloat(cmpVal);
+    case 'lt': return parseFloat(cellVal) < parseFloat(cmpVal);
+    case 'gte': return parseFloat(cellVal) >= parseFloat(cmpVal);
+    case 'lte': return parseFloat(cellVal) <= parseFloat(cmpVal);
+    default: return cellVal.trim().toLowerCase() === cmpVal.toLowerCase();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Apply transformation rules to rows (for transformed data preview)
+// ---------------------------------------------------------------------------
+function applyRules(rows: Record<string, string>[], rules: TransformRule[]): Record<string, string>[] {
+  let result = [...rows];
+  for (const rule of rules.filter(r => r.enabled)) {
+    const op = rule.operation;
+    switch (op.type) {
+      case 'FILTER_EQ':
+        // Case-insensitive comparison so "dbit" matches "DBIT"
+        result = result.filter(r =>
+          r[op.column!]?.trim().toLowerCase() === (op.value ?? '').toLowerCase()
+        );
+        break;
+      case 'FILTER_NEQ':
+        result = result.filter(r =>
+          r[op.column!]?.trim().toLowerCase() !== (op.value ?? '').toLowerCase()
+        );
+        break;
+      case 'FILTER_GT':
+        result = result.filter(r => parseFloat(r[op.column!] ?? '0') > parseFloat(String(op.value ?? '0')));
+        break;
+      case 'FILTER_LT':
+        result = result.filter(r => parseFloat(r[op.column!] ?? '0') < parseFloat(String(op.value ?? '0')));
+        break;
+      case 'FILTER_GTE':
+        result = result.filter(r => parseFloat(r[op.column!] ?? '0') >= parseFloat(String(op.value ?? '0')));
+        break;
+      case 'FILTER_LTE':
+        result = result.filter(r => parseFloat(r[op.column!] ?? '0') <= parseFloat(String(op.value ?? '0')));
+        break;
+      case 'FILTER_AND': {
+        const conditions = (op as any).conditions ?? [];
+        result = result.filter(r => conditions.every((c: any) => evalCondition(r, c)));
+        break;
+      }
+      case 'FILTER_OR': {
+        const conditions = (op as any).conditions ?? [];
+        result = result.filter(r => conditions.some((c: any) => evalCondition(r, c)));
+        break;
+      }
+      case 'FILTER_BALANCE_ROWS':
+        result = result.filter(r => {
+          const desc = Object.values(r).join(' ').toLowerCase();
+          return !/(opening|closing|forward|brought)\s+balance/i.test(desc);
+        });
+        break;
+      case 'SIGN_FROM_DC': {
+        const amtCol = op.column!;
+        const dcCol = op.value!;
+        result = result.map(r => ({
+          ...r,
+          [amtCol]: r[dcCol]?.trim().toUpperCase() === 'DBIT'
+            ? String(-Math.abs(parseFloat(r[amtCol]) || 0))
+            : String(Math.abs(parseFloat(r[amtCol]) || 0)),
+        }));
+        break;
+      }
+      case 'DERIVE_COLUMN': {
+        // Evaluate simple expressions: "colA * colB", "colA + colB", "colA / colB", or literal
+        const expr = op.expression ?? '';
+        const mulMatch = expr.match(/^(\w+)\s*[×*]\s*(\w+)$/i);
+        const addMatch = expr.match(/^(\w+)\s*\+\s*(\w+)$/i);
+        const subMatch = expr.match(/^(\w+)\s*-\s*(\w+)$/i);
+        const divMatch = expr.match(/^(\w+)\s*\/\s*(\w+)$/i);
+        const colRef = expr.match(/^(\w+)$/);
+        result = result.map(r => {
+          let val: string;
+          if (mulMatch) {
+            const a = parseFloat(r[mulMatch[1]] ?? '0') || 0;
+            const b = parseFloat(r[mulMatch[2]] ?? '0') || 0;
+            val = String(a * b);
+          } else if (addMatch) {
+            const a = parseFloat(r[addMatch[1]] ?? '0') || 0;
+            const b = parseFloat(r[addMatch[2]] ?? '0') || 0;
+            val = String(a + b);
+          } else if (subMatch) {
+            const a = parseFloat(r[subMatch[1]] ?? '0') || 0;
+            const b = parseFloat(r[subMatch[2]] ?? '0') || 0;
+            val = String(a - b);
+          } else if (divMatch) {
+            const a = parseFloat(r[divMatch[1]] ?? '0') || 0;
+            const b = parseFloat(r[divMatch[2]] ?? '0') || 1;
+            val = String(b !== 0 ? a / b : 0);
+          } else if (colRef && r[colRef[1]] !== undefined) {
+            val = r[colRef[1]];
+          } else {
+            val = expr; // literal fallback
+          }
+          return { ...r, [op.targetColumn!]: val };
+        });
+        break;
+      }
+      case 'NORMALISE_DATE':
+        result = result.map(r => {
+          const updated = { ...r };
+          for (const [k, v] of Object.entries(r)) {
+            if (/date|dt/i.test(k) && v) {
+              const d = new Date(v);
+              if (!isNaN(d.getTime())) updated[k] = d.toISOString().slice(0, 10);
+            }
+          }
+          return updated;
+        });
+        break;
+      case 'UPPERCASE':
+        result = result.map(r => ({ ...r, [op.column!]: (r[op.column!] ?? '').toUpperCase() }));
+        break;
+      case 'LOWERCASE':
+        result = result.map(r => ({ ...r, [op.column!]: (r[op.column!] ?? '').toLowerCase() }));
+        break;
+      case 'TRIM':
+        result = result.map(r => ({ ...r, [op.column!]: (r[op.column!] ?? '').trim() }));
+        break;
+      case 'DEDUP': {
+        const seen = new Set<string>();
+        result = result.filter(r => {
+          const key = r[op.column!] ?? '';
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+        break;
+      }
+      case 'RUNNING_BALANCE':
+        // Validate running balance — flag rows where cumulative sum diverges
+        // For preview: just pass through (validation happens at matching time)
+        break;
+    }
+  }
+  return result;
+}
+
 const FULL_SEQUENCE = [
   'SESSION_INIT',           // Step 0a
   'FILE_RECEIVED',
   'STEP1_EXECUTING', 'STEP1_COMPLETED',
   'STEP2_EXECUTING', 'STEP2_COMPLETED',
   'STEP3_EXECUTING', 'STEP3_COMPLETED',
+  'STEP3B_EXECUTING', 'STEP3B_GATE_B_HITLT', // Data Transformation Rules
+  'STEP3B_COMPLETED',
   'STEP4_EXECUTING', 'STEP4_GATE_B_HITLT',
   'STEP4_COMPLETED',
   'STEP5_EXECUTING', 'STEP5_GATE_B_HITLT',
@@ -848,24 +1468,30 @@ const FULL_SEQUENCE = [
   'STEP6_EXECUTING', 'STEP6_COMPLETED',
   'STEP7_EXECUTING', 'STEP7_GATE_B_HITLT',
   'STEP7_COMPLETED',
-  'STEP8_EXECUTING', 'STEP8_GATE_B_HITLT',  // Field Mapping
+  'STEP8_EXECUTING', 'STEP8_GATE_B_HITLT',
   'STEP8_COMPLETED',
-  'STEP9_EXECUTING', 'STEP9_GATE_B_HITLT',  // Tolerances & Write-offs
+  'STEP9_EXECUTING', 'STEP9_GATE_B_HITLT',
   'STEP9_COMPLETED',
-  'STEP10_EXECUTING', 'STEP10_GATE_B_HITLT', // Apply Validations
+  'STEP10_EXECUTING', 'STEP10_GATE_B_HITLT',
   'STEP10_COMPLETED',
-  'STEP11_EXECUTING', 'STEP11_GATE_B_HITLT', // Test & Activate
+  'STEP11_EXECUTING', 'STEP11_GATE_B_HITLT',
   'STEP11_COMPLETED',
   'CONFIGURATION_ACTIVATED',
 ];
 
 function buildStepDetail(p: PipelineRecord, step: number, microStepsDone: number): StepDetail {
-  const defs = MICRO_STEPS[step] ?? [];
+  const is3b = step === 33;
+  const defs = is3b ? MICRO_STEPS_3B : (MICRO_STEPS[step] ?? []);
+  const stepNames: Record<number, string> = {
+    1: 'File Ingestion', 2: 'Format Detection', 3: 'Schema Profiling',
+    33: 'Data Transformation Rules',
+    4: 'Account Discovery', 5: 'Selectiveness Assignment', 6: 'Apply Defaults',
+    7: 'Validation Setup', 8: 'Field Mapping', 9: 'Tolerances & Write-offs',
+    10: 'Apply Validations', 11: 'Test & Activate',
+  };
   return {
     stepNumber: step,
-    stepName: ['', 'File Ingestion', 'Format Detection', 'Schema Profiling', 'Account Discovery',
-      'Selectiveness Assignment', 'Apply Defaults', 'Validation Setup',
-      'Field Mapping', 'Tolerances & Write-offs', 'Apply Validations', 'Test & Activate'][step] ?? `Step ${step}`,
+    stepName: stepNames[step] ?? `Step ${step}`,
     microSteps: defs.map((ms, i) => ({
       id: ms.id, label: ms.label, model: ms.model,
       status: i < microStepsDone ? 'done' : i === microStepsDone ? 'running' : 'pending',
@@ -1055,6 +1681,24 @@ function buildHITLTPayload(step: number, output: any, p?: PipelineRecord) {
       createdAt: now(),
     };
 
+    case 33: return {
+      gateType: 'GATE_B', stepNumber: 33,
+      title: 'Data Transformation Rules — Review & Confirm',
+      recommendation: {
+        summary: `The agent proposed ${output?.rules?.length ?? 0} transformation rules (${output?.enabledCount ?? 0} enabled) covering: ${(output?.ruleTypes ?? []).join(', ')}. Review and adjust before continuing.`,
+        suggestedAction: 'APPROVE',
+        suggestedValue: { rules: output?.rules ?? [] },
+      },
+      confidenceScore: 0.88,
+      evidence: (output?.rules ?? []).map((r: any) => ({
+        type: r.ruleType,
+        description: `${r.ruleName} — ${r.description}`,
+        data: r,
+      })),
+      availableActions: ['APPROVE', 'EDIT', 'REJECT'],
+      createdAt: now(),
+    };
+
     default: return {
       gateType: 'GATE_B', stepNumber: step,
       recommendation: { summary: 'Review agent output', suggestedAction: 'APPROVE', suggestedValue: output },
@@ -1084,13 +1728,16 @@ function advancePipeline(ingestionId: string) {
 
   const stepMatch = next.match(/^STEP(\d+)/);
   if (stepMatch) p.currentStep = parseInt(stepMatch[1], 10);
+  // Special case: STEP3B uses internal key 33
+  if (next.startsWith('STEP3B')) p.currentStep = 33;
   if (next === 'CONFIGURATION_ACTIVATED') p.currentStep = 11;
   if (next === 'SESSION_INIT') p.currentStep = 0;
 
   if (next.endsWith('_EXECUTING')) {
     addAudit(p, 'MICRO_STEP_EXECUTION', p.currentStep, 'STARTED', { state: next, stepName: buildInfoCard(p.currentStep, p.ledgerFile.fileName, p)['title'] });
     // Simulate micro-step progress — update detail every 800ms
-    const totalMicro = (MICRO_STEPS[p.currentStep] ?? []).length;
+    const is3b = p.currentStep === 33;
+    const totalMicro = is3b ? MICRO_STEPS_3B.length : (MICRO_STEPS[p.currentStep] ?? []).length;
     let done = 0;
     p.stepDetails[`step${p.currentStep}`] = buildStepDetail(p, p.currentStep, done);
     const microInterval = setInterval(() => {
@@ -1100,7 +1747,6 @@ function advancePipeline(ingestionId: string) {
       cur.stepDetails[`step${p.currentStep}`] = buildStepDetail(cur, p.currentStep, done);
       if (done >= totalMicro) clearInterval(microInterval);
     }, 800);
-    // Advance to next state after all micro-steps
     setTimeout(() => advancePipeline(ingestionId), totalMicro * 800 + 500);
 
   } else if (next.includes('GATE_A')) {
@@ -1222,6 +1868,65 @@ function buildStepOutput(p: PipelineRecord, step: number) {
       ledgerFileName: p.ledgerFile.fileName,
       bankFileName: p.bankFile?.fileName ?? null,
     }};
+    case 33: {
+      // Step 3b — Data Transformation Rules
+      // Derive proposed rules from the parsed schema columns
+      const cols3b = p.parsedLedger?.columns ?? [];
+      const rules: any[] = [];
+
+      // Filter rules — propose excluding header/footer rows if balance columns detected
+      const hasBalance = cols3b.some(c => inferFieldMapping(c.name).field === 'balance');
+      if (hasBalance) {
+        rules.push({ ruleId: 'FILTER_001', ruleType: 'FILTER', ruleName: 'Exclude balance rows', description: 'Remove opening/closing balance rows from transaction set before matching.', enabled: true, isCustom: false, confidence: 0.90 });
+      }
+      const dcCol = cols3b.find(c => inferFieldMapping(c.name).field === 'debitCredit');
+      if (dcCol) {
+        rules.push({ ruleId: 'FILTER_002', ruleType: 'FILTER', ruleName: `Filter by ${dcCol.name}`, description: `Optionally restrict matching to CRDT-only or DBIT-only rows. Default: include all.`, enabled: false, isCustom: false, confidence: 0.75 });
+      }
+
+      // Translation rules — DC indicator to signed amount
+      if (dcCol) {
+        const amtCol = cols3b.find(c => inferFieldMapping(c.name).field === 'amount');
+        rules.push({ ruleId: 'TRANS_001', ruleType: 'TRANSLATION', ruleName: 'Sign amount from DC indicator', description: `Multiply ${amtCol?.name ?? 'Amount'} by -1 where ${dcCol.name} = 'DBIT'. Produces a signed net amount.`, enabled: true, isCustom: false, confidence: 0.92 });
+      }
+
+      // Normalisation rules — date format
+      const dateCols = cols3b.filter(c => c.inferredType === 'DATE');
+      if (dateCols.length > 0) {
+        rules.push({ ruleId: 'NORM_001', ruleType: 'NORMALISATION', ruleName: 'Normalise dates to ISO 8601', description: `Standardise all date columns (${dateCols.map(c => c.name).join(', ')}) to YYYY-MM-DD before matching.`, enabled: true, isCustom: false, confidence: 0.95 });
+      }
+
+      // Normalisation — currency
+      const ccyCol = cols3b.find(c => inferFieldMapping(c.name).field === 'currency');
+      if (ccyCol) {
+        rules.push({ ruleId: 'NORM_002', ruleType: 'NORMALISATION', ruleName: 'Normalise currency codes', description: `Uppercase and trim ${ccyCol.name} to ISO 4217 standard (e.g. "gbp" → "GBP").`, enabled: true, isCustom: false, confidence: 0.88 });
+      }
+
+      // Enrichment — derive net amount
+      const amtCol2 = cols3b.find(c => inferFieldMapping(c.name).field === 'amount');
+      if (amtCol2 && dcCol) {
+        rules.push({ ruleId: 'ENRICH_001', ruleType: 'ENRICHMENT', ruleName: 'Derive NetAmount', description: `Create derived column NetAmount = ${amtCol2.name} × (CRDT: +1, DBIT: -1). Used as the primary matching amount.`, enabled: true, isCustom: false, confidence: 0.90 });
+      }
+
+      // Calculation — running balance check
+      if (hasBalance) {
+        rules.push({ ruleId: 'CALC_001', ruleType: 'CALCULATION', ruleName: 'Running balance validation', description: 'Verify OpeningBalance + sum(NetAmount) = ClosingBalance. Flags sequence gaps.', enabled: true, isCustom: false, confidence: 0.85 });
+      }
+
+      // Deduplication
+      const refCol = cols3b.find(c => inferFieldMapping(c.name).field === 'reference');
+      if (refCol) {
+        rules.push({ ruleId: 'DEDUP_001', ruleType: 'DEDUPLICATION', ruleName: 'Deduplicate by reference + amount', description: `Flag rows where ${refCol.name} + Amount appear more than once within the same ValueDate.`, enabled: true, isCustom: false, confidence: 0.88 });
+      }
+
+      const enabledCount = rules.filter(r => r.enabled).length;
+      return { ...base, eventType: 'TransformationRulesDerived', payload: {
+        rules,
+        enabledCount,
+        ruleTypes: [...new Set(rules.map(r => r.ruleType))],
+        requiresUserConfirmation: true,
+      }};
+    }
     case 4: {
       // Use real columns from the parsed ledger to infer the best account key
       const ledgerCols4 = p.parsedLedger?.columns ?? [];
@@ -1432,6 +2137,208 @@ app.post('/api/pipeline/ingest', upload.fields([
     return { rowCount: Math.round(size / 100), columns: [], detectedFormat: 'UNKNOWN', encoding: 'UTF-8', classification: cr.classification, classificationConfidence: cr.confidence, classificationReason: cr.reason, userConfirmationRequired: cr.userConfirmationRequired };
   }
 
+  // Extract up to 1000 rows as key-value objects for the Data tab
+  function extractRows(buf: Buffer | undefined, name: string, parsed: ParsedFile): Record<string, string>[] {
+    if (!buf || buf.length === 0 || !parsed.columns.length) return [];
+
+    const ext = name.split('.').pop()?.toLowerCase() ?? '';
+
+    // XLSX — binary, handle before string conversion
+    if (parsed.detectedFormat === 'XLSX' || ext === 'xlsx' || ext === 'xls') {
+      try {
+        const wb = XLSX.read(buf, { type: 'buffer' });
+        let bestName = wb.SheetNames[0];
+        let bestCount = -1;
+        for (const n of wb.SheetNames) {
+          const count = (XLSX.utils.sheet_to_json(wb.Sheets[n]!, { defval: '' }) as unknown[]).length;
+          if (count > bestCount) { bestCount = count; bestName = n; }
+        }
+        const sheet = wb.Sheets[bestName];
+        if (!sheet) return [];
+        return (XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false }) as Record<string, string>[])
+          .slice(0, 1000)
+          .map(row => {
+            const out: Record<string, string> = {};
+            Object.keys(row).forEach(k => { out[k.trim()] = String(row[k] ?? ''); });
+            return out;
+          });
+      } catch { return []; }
+    }
+
+    try {
+      const content = buf.toString('utf-8');
+      const cols = parsed.columns;
+      // Re-detect format from filename + content (parsedFile.detectedFormat may be null)
+      let fmt = parsed.detectedFormat ?? 'CSV';
+      if (!fmt || fmt === 'UNKNOWN') {
+        if (ext === 'jsonl') fmt = 'JSONL';
+        else if (ext === 'xml' || ext === 'camt053' || ext === 'camt') fmt = 'CAMT053';
+        else if (ext === 'mt940' || ext === 'sta') fmt = 'MT940';
+        else if (ext === 'bai2') fmt = 'BAI2';
+        else if (ext === 'txt') fmt = 'FIXED_WIDTH';
+        else if (ext === 'tsv') fmt = 'TSV';
+        else fmt = 'CSV';
+      }
+
+      if (fmt === 'FIXED_WIDTH') {
+        // Use column names from parsed schema — positions derived from sample values
+        const lines = content.split('\n').filter(l => l.trim()).slice(0, 1000);
+        // Rebuild boundaries from the parser logic (simplified: use known positions if available)
+        // Fall back to splitting by consistent whitespace
+        return lines.map(line => {
+          const row: Record<string, string> = {};
+          cols.forEach(c => {
+            // Find the value by searching for it in the line based on sample values
+            row[c.name] = '—';
+          });
+          // Use the fixed positions we know work for this format
+          const POSITIONS = [
+            { start: 0, end: 23 }, { start: 23, end: 33 }, { start: 33, end: 43 },
+            { start: 43, end: 47 }, { start: 47, end: 50 }, { start: 50, end: 65 },
+            { start: 65, end: 80 }, { start: 80, end: 92 }, { start: 92, end: 107 },
+            { start: 107, end: 146 },
+          ];
+          cols.forEach((c, i) => {
+            const pos = POSITIONS[i];
+            if (pos) row[c.name] = line.slice(pos.start, pos.end).trim();
+          });
+          return row;
+        });
+      }
+
+      if (fmt === 'CSV' || fmt === 'TSV') {
+        const firstLine = content.split('\n')[0] ?? '';
+        // Auto-detect delimiter: pipe > semicolon > tab > comma
+        let delimiter = ',';
+        if (fmt === 'TSV') delimiter = '\t';
+        else {
+          const candidates: [string, number][] = [['|', 0], [';', 0], ['\t', 0], [',', 0]];
+          for (const c of candidates) c[1] = firstLine.split(c[0]).length - 1;
+          delimiter = candidates.sort((a, b) => b[1] - a[1])[0][0];
+        }
+        const records = parse(content, { delimiter, skip_empty_lines: true, trim: true, relax_column_count: true }) as string[][];
+        if (records.length < 2) return [];
+        const headers = records[0];
+        return records.slice(1, 1001).map(row => {
+          const obj: Record<string, string> = {};
+          headers.forEach((h, i) => { obj[h.trim()] = row[i] ?? ''; });
+          return obj;
+        });
+      }
+
+      if (fmt === 'JSONL') {
+        return content.split('\n').filter(l => l.trim()).slice(0, 1000).map(l => {
+          try { return JSON.parse(l) as Record<string, string>; } catch { return {}; }
+        });
+      }
+
+      if (fmt === 'MT940') {
+        const accountId = content.match(/:25:\s*([^\r\n]+)/)?.[1]?.trim() ?? '';
+        const stmtNum   = content.match(/:28C:\s*([^\r\n]+)/)?.[1]?.trim() ?? '';
+        const openBal   = content.match(/:60F:\s*([^\r\n]+)/)?.[1]?.trim() ?? '';
+        const closeBal  = content.match(/:62F:\s*([^\r\n]+)/)?.[1]?.trim() ?? '';
+        const txnRef    = content.match(/:20:\s*([^\r\n]+)/)?.[1]?.trim() ?? '';
+        const txBlocks  = content.match(/:61:[\s\S]*?(?=:61:|:62[FM]:|$)/g) ?? [];
+        if (!txBlocks.length) return [];
+        return txBlocks.slice(0, 1000).map(block => {
+          const row: Record<string, string> = {};
+          cols.forEach(c => { row[c.name] = ''; });
+          row['TransactionRef']  = txnRef;
+          row['AccountId']       = accountId;
+          row['StatementNumber'] = stmtNum;
+          row['OpeningBalance']  = openBal;
+          row['ClosingBalance']  = closeBal;
+          const line61 = block.match(/:61:([^\r\n]+)/)?.[1] ?? '';
+          const m = line61.match(/^(\d{6})(?:\d{4})?([CD]R?)([A-Z])?([\d,]+)/);
+          if (m) {
+            row['ValueDate']       = m[1] ?? '';
+            row['TransactionCode'] = m[2] ?? '';
+            row['Amount']          = (m[4] ?? '').replace(',', '.');
+          }
+          row['Description'] = block.match(/:86:([^\r\n]+)/)?.[1]?.trim() ?? '';
+          return row;
+        });
+      }
+
+      if (fmt === 'BAI2') {
+        const txLines = content.split('\n').filter(l => /^16,/.test(l.trim()));
+        if (!txLines.length) return [];
+        return txLines.slice(0, 1000).map(line => {
+          const parts = line.trim().replace(/\/$/, '').split(',');
+          const row: Record<string, string> = {};
+          cols.forEach(c => { row[c.name] = ''; });
+          row['RecordCode']  = parts[0] ?? '';
+          row['TypeCode']    = parts[1] ?? '';
+          row['Amount']      = parts[2] ?? '';
+          row['FundsType']   = parts[3] ?? '';
+          row['BankRef']     = parts[4] ?? '';
+          row['CustomerRef'] = parts[5] ?? '';
+          row['Description'] = parts.slice(6).join(',');
+          return row;
+        });
+      }
+
+      if (fmt === 'CAMT053' || fmt === 'XML') {
+        // Extract header-level values using the content before first <Ntry>
+        const ntryParts = content.split('<Ntry>');
+        const header = ntryParts[0] ?? '';
+        const hdrMsgId    = header.match(/<MsgId>([^<]+)<\/MsgId>/)?.[1]?.trim() ?? '';
+        const hdrCreDtTm  = header.match(/<CreDtTm>([^<]+)<\/CreDtTm>/)?.[1]?.trim() ?? '';
+        const hdrAddtlInf = header.match(/<AddtlInf>([^<]+)<\/AddtlInf>/)?.[1]?.trim() ?? '';
+        const hdrId       = header.match(/<Id>([^<]+)<\/Id>/)?.[1]?.trim() ?? '';
+        const hdrSeqNb    = header.match(/<ElctrncSeqNb>([^<]+)<\/ElctrncSeqNb>/)?.[1]?.trim() ?? '';
+        const hdrFrDtTm   = header.match(/<FrDtTm>([^<]+)<\/FrDtTm>/)?.[1]?.trim() ?? '';
+        const hdrToDtTm   = header.match(/<ToDtTm>([^<]+)<\/ToDtTm>/)?.[1]?.trim() ?? '';
+        const hdrIBAN     = header.match(/<IBAN>([^<]+)<\/IBAN>/)?.[1]?.trim() ?? '';
+        const hdrCcy      = header.match(/<Ccy>([^<]+)<\/Ccy>/)?.[1]?.trim() ?? '';
+        const hdrNm       = header.match(/<Nm>([^<]+)<\/Nm>/)?.[1]?.trim() ?? '';
+        let hdrOpBal = '';
+        let hdrClBal = '';
+        const balParts = header.split('<Bal>');
+        for (let bi = 1; bi < balParts.length; bi++) {
+          const balEnd = balParts[bi].indexOf('</Bal>');
+          const balBlock = balEnd >= 0 ? balParts[bi].slice(0, balEnd) : balParts[bi];
+          const balAmt = balBlock.match(/<Amt[^>]*>([^<]+)<\/Amt>/)?.[1]?.trim() ?? '';
+          if (balBlock.includes('OPBD')) hdrOpBal = balAmt;
+          if (balBlock.includes('CLBD')) hdrClBal = balAmt;
+        }
+
+        if (ntryParts.length < 2) return [];
+        const rows: Record<string, string>[] = [];
+        for (let i = 1; i < ntryParts.length && rows.length < 1000; i++) {
+          const endIdx = ntryParts[i].indexOf('</Ntry>');
+          const entry = endIdx >= 0 ? ntryParts[i].slice(0, endIdx) : ntryParts[i];
+          const row: Record<string, string> = {};
+          cols.forEach(c => { row[c.name] = ''; });
+          row['MsgId']          = hdrMsgId;
+          row['CreDtTm']        = hdrCreDtTm;
+          row['AddtlInf']       = hdrAddtlInf;
+          row['Id']             = hdrId;
+          row['ElctrncSeqNb']   = hdrSeqNb;
+          row['FrDtTm']         = hdrFrDtTm;
+          row['ToDtTm']         = hdrToDtTm;
+          row['IBAN']           = hdrIBAN;
+          row['AccountCcy']     = hdrCcy;
+          row['AccountNm']      = hdrNm;
+          row['OpeningBalance']  = hdrOpBal;
+          row['ClosingBalance']  = hdrClBal;
+          row['Amount']      = entry.match(/<Amt[^>]*>([^<]+)<\/Amt>/)?.[1]?.trim() ?? '';
+          row['Currency']    = entry.match(/<Amt\s+Ccy="([^"]+)"/)?.[1]?.trim() ?? '';
+          row['CdtDbtInd']  = entry.match(/<CdtDbtInd>([^<]+)<\/CdtDbtInd>/)?.[1]?.trim() ?? '';
+          row['BookingDate'] = entry.match(/<BookgDt>[^<]*<Dt>([^<]+)<\/Dt>/)?.[1]?.trim() ?? '';
+          row['ValueDate']  = entry.match(/<ValDt>[^<]*<Dt>([^<]+)<\/Dt>/)?.[1]?.trim() ?? '';
+          row['InstrId']    = entry.match(/<InstrId>([^<]+)<\/InstrId>/)?.[1]?.trim() ?? '';
+          row['EndToEndId'] = entry.match(/<EndToEndId>([^<]+)<\/EndToEndId>/)?.[1]?.trim() ?? '';
+          row['Description'] = entry.match(/<Ustrd>([^<]+)<\/Ustrd>/)?.[1]?.trim() ?? '';
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      return [];
+    } catch { return []; }
+  }
+
   // ── DUAL FILE PATH ────────────────────────────────────────────────────────
   if (secondaryUpload) {
     const parsed1 = parseFile(primaryUpload?.buffer, primaryUpload!.originalname, primaryUpload!.size);
@@ -1440,7 +2347,6 @@ app.post('/api/pipeline/ingest', upload.fields([
     const role1 = detectRole(primaryUpload!.originalname);
     const role2 = detectRole(secondaryUpload.originalname);
 
-    // Assign ledger/bank by detected role; if both unknown, first = ledger
     const isFile1Ledger = role1 === 'ledger' || (role1 === 'unknown' && role2 !== 'ledger');
     const [ledgerF, ledgerP, bankF, bankP] = isFile1Ledger
       ? [primaryUpload!, parsed1, secondaryUpload, parsed2]
@@ -1453,6 +2359,9 @@ app.post('/api/pipeline/ingest', upload.fields([
       bankFile: { fileName: bankF.originalname, fileSize: bankF.size },
       parsedLedger: ledgerP,
       parsedBank: bankP,
+      ledgerRows: extractRows(ledgerF.buffer, ledgerF.originalname, ledgerP),
+      bankRows: extractRows(bankF.buffer, bankF.originalname, bankP),
+      transformationRules: [],
       currentState: 'SESSION_INIT', currentStep: 0,
       createdAt: now(), updatedAt: now(), version: 1,
       gateStatus: {}, stepOutputs: {}, stepDetails: {}, auditLog: [], hitlTriggered: {},
@@ -1529,9 +2438,9 @@ app.get('/api/pipeline/:ingestionId/step/:stepNumber', (req, res) => {
   if (!p) return res.status(404).json({ error: 'Pipeline not found' });
   const step = parseInt(req.params.stepNumber, 10);
   const detail = p.stepDetails[`step${step}`] ?? buildStepDetail(p, step, 0);
-  // Rebuild steps 1-4 and 8 dynamically so real columns are always current
+  // Rebuild steps 1-4, 3b (33), and 8 dynamically so real columns are always current
   const storedOutput = p.stepOutputs[`step${step}`];
-  const output = ((step <= 4 || step === 8) && storedOutput) ? buildStepOutput(p, step) : (storedOutput ?? null);
+  const output = ((step <= 4 || step === 8 || step === 33) && storedOutput) ? buildStepOutput(p, step) : (storedOutput ?? null);
   res.json({ detail, output });
 });
 
@@ -1540,9 +2449,9 @@ app.get('/api/pipeline/:ingestionId/hitl/:stepNumber', (req, res) => {
   if (!p) return res.status(404).json({ error: 'Pipeline not found' });
   const gateType = p.currentState.includes('GATE_A') ? 'GATE_A' : p.currentState.includes('GATE_B') ? 'GATE_B' : null;
   if (!gateType) return res.status(400).json({ error: 'Pipeline is not in a HITL state' });
-  // For steps 4 and 8, rebuild the HITL payload dynamically so real columns are always current
+  // For steps 4, 8, and 3b rebuild the HITL payload dynamically so real columns are always current
   const stepNum = p.currentStep;
-  if ((stepNum === 4 || stepNum === 8) && p.stepOutputs[`step${stepNum}`]) {
+  if ((stepNum === 4 || stepNum === 8 || stepNum === 33) && p.stepOutputs[`step${stepNum}`]) {
     const freshOutput = buildStepOutput(p, stepNum) as any;
     p.hitlPayload = buildHITLTPayload(stepNum, freshOutput?.payload, p);
   }
@@ -1554,13 +2463,16 @@ app.post('/api/pipeline/:ingestionId/hitl/:stepNumber/resolve', (req, res) => {
   if (!p) return res.status(404).json({ error: 'Pipeline not found' });
   addAudit(p, 'HUMAN_INTERVENTION', p.currentStep, 'RESOLVED', { ...req.body, resolvedAt: now() });
   const stepNum = p.currentStep;
-  p.currentState = `STEP${stepNum}_COMPLETED`;
+  // Step 3b uses STEP3B_COMPLETED, not STEP33_COMPLETED
+  p.currentState = stepNum === 33 ? 'STEP3B_COMPLETED' : `STEP${stepNum}_COMPLETED`;
   p.updatedAt = now();
-  // Build base output then merge user's edited values on top
+  // For step 3b, persist confirmed transformation rules
+  if (stepNum === 33 && req.body?.editedValue?.rules) {
+    p.transformationRules = req.body.editedValue.rules;
+  }
   const baseOutput = buildStepOutput(p, stepNum) as any;
   const editedValue = req.body?.editedValue;
   if (editedValue && typeof editedValue === 'object') {
-    // Merge edited values into the payload
     baseOutput.payload = { ...baseOutput.payload, ...editedValue };
   }
   p.stepOutputs[`step${stepNum}`] = baseOutput;
@@ -1615,6 +2527,81 @@ app.post('/api/pipeline/:ingestionId/amend/:stepNumber', (req, res) => {
     requestedAt: now(),
   });
   res.json({ amended: true, currentState: p.currentState });
+});
+
+// GET /api/pipeline/:id/data?side=ledger|bank&view=raw|transformed&page=0
+app.get('/api/pipeline/:ingestionId/data', (req, res) => {
+  const p = pipelines.get(req.params.ingestionId);
+  if (!p) return res.status(404).json({ error: 'Pipeline not found' });
+
+  const side = (req.query.side as string) ?? 'ledger';
+  const view = (req.query.view as string) ?? 'raw';
+  const page = parseInt((req.query.page as string) ?? '0', 10);
+  const pageSize = 100;
+
+  const rawRows = side === 'bank' ? (p.bankRows ?? []) : (p.ledgerRows ?? []);
+  const baseColumns = side === 'bank'
+    ? (p.parsedBank?.columns?.map(c => c.name) ?? [])
+    : (p.parsedLedger?.columns?.map(c => c.name) ?? []);
+
+  const applicableRules = (p.transformationRules ?? []).filter(
+    (r: any) => !r.target || r.target === 'both' || r.target === side
+  );
+  const rows = view === 'transformed' && applicableRules.length
+    ? applyRules(rawRows, applicableRules)
+    : rawRows;
+
+  // For transformed view, derive columns from actual row keys so derived columns appear
+  const columns = view === 'transformed' && rows.length > 0
+    ? (() => {
+        const seen = new Set<string>(baseColumns);
+        const extra: string[] = [];
+        for (const row of rows.slice(0, 10)) {
+          for (const k of Object.keys(row)) {
+            if (!seen.has(k)) { seen.add(k); extra.push(k); }
+          }
+        }
+        return [...baseColumns, ...extra];
+      })()
+    : baseColumns;
+
+  const total = rows.length;
+  const paged = rows.slice(page * pageSize, (page + 1) * pageSize);
+
+  res.json({
+    side, view, columns, total, page, pageSize,
+    rows: paged,
+    transformationRules: p.transformationRules ?? [],
+  });
+});
+
+// POST /api/pipeline/:id/transform/interpret
+app.post('/api/pipeline/:ingestionId/transform/interpret', async (req, res) => {
+  const p = pipelines.get(req.params.ingestionId);
+  if (!p) return res.status(404).json({ error: 'Pipeline not found' });
+
+  const { instruction } = req.body;
+  if (!instruction?.trim()) return res.status(400).json({ error: 'instruction required' });
+
+  const columns = p.parsedLedger?.columns?.map(c => c.name) ?? [];
+  const parsedColumns = p.parsedLedger?.columns ?? [];
+  const result = await interpretInstructionLLM(instruction, columns, parsedColumns);
+  res.json(result);
+});
+
+// POST /api/pipeline/:id/transform/confirm
+app.post('/api/pipeline/:ingestionId/transform/confirm', (req, res) => {
+  const p = pipelines.get(req.params.ingestionId);
+  if (!p) return res.status(404).json({ error: 'Pipeline not found' });
+
+  const { rules } = req.body;
+  p.transformationRules = rules ?? [];
+  p.updatedAt = now();
+  addAudit(p, 'HUMAN_INTERVENTION', 33, 'TRANSFORMATION_RULES_CONFIRMED', {
+    ruleCount: p.transformationRules.length,
+    rules: p.transformationRules.map((r: TransformRule) => r.ruleName),
+  });
+  res.json({ confirmed: true, ruleCount: p.transformationRules.length });
 });
 
 const PORT = 3000;
