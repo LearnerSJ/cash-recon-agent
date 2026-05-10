@@ -41,7 +41,10 @@
   font-size: var(--text-sm);
   font-weight: var(--font-weight-regular);
   color: var(--color-text-secondary);
-  word-break: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
 }
 
 .table tr:last-child td { border-bottom: none; }

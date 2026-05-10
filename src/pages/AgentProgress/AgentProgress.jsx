@@ -12,24 +12,42 @@ import { api } from '../../api/client.js';
 import styles from './AgentProgress.module.css';
 
 const STEP_DEFS = [
-  { number: 1,  name: 'File Ingestion'               },
-  { number: 2,  name: 'Format Detection'              },
-  { number: 3,  name: 'Schema Profiling'              },
+  { number: 0,  name: 'Data Classification'           },
+  { number: 1,  name: 'Ingestion & Format Detection'  },
+  { number: 3,  name: 'Data Schema Profiling'         },
   { number: 33, name: 'Data Transformation Rules'     },
   { number: 4,  name: 'Account Discovery'             },
-  { number: 5,  name: 'Selectiveness Assignment'      },
   { number: 6,  name: 'Apply Defaults'                },
-  { number: 7,  name: 'Validation Setup'              },
+  { number: 7,  name: 'Validation & Rules'            },
   { number: 8,  name: 'Field Mapping'                 },
-  { number: 9,  name: 'Tolerances & Write-offs'       },
-  { number: 10, name: 'Apply Validations'             },
-  { number: 11, name: 'Test & Activate'               },
+  { number: 9,  name: 'Test & Activate'               },
 ];
 
 const TERMINAL_STATES = new Set(['CONFIGURATION_ACTIVATED', 'DRAFT_PRODUCED', 'PIPELINE_REJECTED']);
 
 function deriveStepStatus(n, state, currentStep) {
   if (state === 'DRAFT_PRODUCED') return 'complete';
+  // Step 0 is complete once step 1 starts or later
+  if (n === 0) {
+    const ORDER = [0, 1, 3, 33, 4, 6, 7, 8, 9];
+    const curIdx = ORDER.indexOf(currentStep);
+    if (curIdx > 0) return 'complete';
+    if (currentStep === 0) return 'active';
+    return 'pending';
+  }
+  // Combined step 1: active when STEP1 or STEP2 executing, complete when STEP2 completed
+  if (n === 1) {
+    if (state === 'STEP1_EXECUTING' || state === 'STEP2_EXECUTING' ||
+        state === 'STEP1_GATE_A_HITLR' || state === 'STEP1_GATE_B_HITLT' ||
+        state === 'STEP2_GATE_A_HITLR' || state === 'STEP2_GATE_B_HITLT' ||
+        state === 'STEP1_COMPLETED') return 'active';
+    if (state === 'STEP2_COMPLETED') return 'complete';
+    if (currentStep === 1 || currentStep === 2) return 'active';
+    const ORDER = [0, 1, 3, 33, 4, 6, 7, 8, 9];
+    const curIdx = ORDER.indexOf(currentStep);
+    if (curIdx > 1) return 'complete';
+    return 'pending';
+  }
   // Step 3b uses state prefix STEP3B
   const stateKey = n === 33 ? '3B' : String(n);
   if (state === `STEP${stateKey}_EXECUTING` ||
@@ -37,7 +55,7 @@ function deriveStepStatus(n, state, currentStep) {
       state === `STEP${stateKey}_GATE_B_HITLT`) return 'active';
   if (state === `STEP${stateKey}_COMPLETED`) return 'complete';
   // For numeric ordering: 33 sits between 3 and 4
-  const ORDER = [1, 2, 3, 33, 4, 5, 6, 7, 8, 9, 10, 11];
+  const ORDER = [0, 1, 3, 33, 4, 6, 7, 8, 9];
   const nIdx = ORDER.indexOf(n);
   const curIdx = ORDER.indexOf(currentStep);
   if (nIdx < curIdx) return 'complete';
@@ -109,8 +127,9 @@ function FileRow({ label, color, items }) {
   );
 }
 
-function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlCard, classificationConfirmCard }) {
+function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlCard, classificationConfirmCard, formatOutput }) {
   const [expanded, setExpanded] = useState(false);
+  const [showFields, setShowFields] = useState(false);
   const [schemaTab, setSchemaTab] = useState('ledger'); // 'ledger' | 'bank'
   const payload = output?.payload;
 
@@ -118,19 +137,22 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
   const dualFileSummary = (() => {
     if (!payload) return null;
     if (stepNum === 1) {
+      const fmt = formatOutput?.payload;
       return (
         <div style={{ marginTop: 4 }}>
           <FileRow label="LEDGER" color="#2e7d32" items={[
             payload.metadata?.fileName,
             payload.metadata?.fileSize ? Math.round(payload.metadata.fileSize / 1024).toLocaleString() + ' KB' : null,
-            payload.classification ? `${payload.classification} · ${Math.round((payload.classificationConfidence ?? 0) * 100)}% confidence` : null,
+            fmt?.detectedFormat ? `${fmt.detectedFormat} · ${fmt.encoding}` : null,
+            fmt?.confidenceScore ? `${Math.round(fmt.confidenceScore * 100)}% confidence` : null,
+            payload.classification ? `${payload.classification}` : null,
           ]} />
           {payload.bankFile ? (
             <FileRow label="BANK" color="#1565c0" items={[
               payload.bankFile.fileName,
               payload.bankFile.fileSize ? Math.round(payload.bankFile.fileSize / 1024).toLocaleString() + ' KB' : null,
-              payload.bankFile.detectedFormat !== 'UNKNOWN' ? payload.bankFile.detectedFormat : null,
-              payload.bankFile.classification ? `${payload.bankFile.classification} · ${Math.round((payload.bankFile.classificationConfidence ?? 0) * 100)}% confidence` : null,
+              fmt?.bankFile?.detectedFormat ? `${fmt.bankFile.detectedFormat} · ${fmt.bankFile.encoding}` : null,
+              fmt?.bankFile?.confidenceScore != null ? `${Math.round(fmt.bankFile.confidenceScore * 100)}% confidence` : null,
             ]} />
           ) : (
             <div style={{ marginTop: 6, fontSize: 12, color: '#9e9e9e', fontStyle: 'italic' }}>No bank file uploaded</div>
@@ -171,7 +193,6 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
               `${payload.bankColumns.length} columns`,
               `${payload.bankRowCount?.toLocaleString() ?? '—'} rows`,
               payload.bankCompletenessScore != null ? `${Math.round(payload.bankCompletenessScore * 100)}% completeness` : null,
-              payload.bankDetectedFormat && payload.bankDetectedFormat !== 'CSV' ? payload.bankDetectedFormat : null,
             ]} />
           ) : (
             <div style={{ marginTop: 6, fontSize: 12, color: '#9e9e9e', fontStyle: 'italic' }}>No bank file uploaded</div>
@@ -199,18 +220,12 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
         ? `✓ Template: ${payload.templateIdentifier} v${payload.templateVersion} · ${payload.assetClass ?? 'CASH'} · Status: DRAFT`
         : '⏳ Applying defaults…';
       case 7: return payload
-        ? `✓ ${payload.enabledRules?.length ?? 0} rules enabled · Validation: ${payload.validationPassResult}`
-        : '⏳ Configuring validation…';
+        ? `✓ Balance foundation, data manipulation, write-offs, approvals & sign-offs configured`
+        : '⏳ Configuring validation & rules…';
       case 8: return payload
         ? `✓ ${payload.mappings?.length ?? 0} fields mapped · Confidence: ${Math.round((payload.mappingConfidence ?? 0) * 100)}%${payload.unmappedRequiredFields?.length ? ' · ⚠️ ' + payload.unmappedRequiredFields.length + ' required field(s) unmapped' : ''}`
         : '⏳ Mapping fields to Common Cash schema…';
       case 9: return payload
-        ? `✓ Amount tolerance: ${payload.amountTolerance?.value ?? 0} ${payload.amountTolerance?.currency ?? ''} · Date tolerance: ${payload.dateTolerance?.days ?? 1}d · Write-off threshold: ${payload.writeOff?.threshold ?? 100}`
-        : '⏳ Configuring tolerances & write-off policy…';
-      case 10: return payload
-        ? `✓ Validation applied · Duplicate detection: ${payload.duplicateDetection?.enabled ? 'on' : 'off'} · Status: ${payload.validationStatus ?? 'PASS'}`
-        : '⏳ Applying validation configuration…';
-      case 11: return payload
         ? `✓ Dry run: ${payload.dryRunResult} · ${payload.sampleRowsProcessed?.toLocaleString() ?? 0} rows · Coverage: ${payload.accountCoverage ?? 100}% · Status: ${payload.status ?? 'READY_FOR_MATCHING'}`
         : '⏳ Running test & activation checks…';
       default: return null;
@@ -269,7 +284,7 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <span style={{ fontSize: 11, fontWeight: 600, color: '#757575', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-            {stepNum === 3 ? 'Step 3a' : stepNum === 33 ? 'Step 3b' : `Step ${stepNum}`} · {stepName}
+            {stepNum === 3 ? 'Step 2a' : stepNum === 33 ? 'Step 2b' : stepNum === 4 ? 'Step 3' : stepNum === 6 ? 'Step 4' : stepNum === 7 ? 'Step 5' : stepNum === 8 ? 'Step 6' : stepNum === 9 ? 'Step 7' : `Step ${stepNum}`} · {stepName}
           </span>
           {dualFileSummary ? (
             dualFileSummary
@@ -284,13 +299,25 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
           )}
           {classificationBadge}
         </div>
-        {hasDetail && (
-          <button
-            onClick={() => setExpanded(v => !v)}
-            style={{ background: 'none', border: '1px solid #e0e0e0', borderRadius: 4, padding: '4px 10px', fontSize: 12, color: '#757575', cursor: 'pointer', whiteSpace: 'nowrap', marginLeft: 12 }}
-          >
-            {expanded ? 'Hide ▲' : 'Show detail ▼'}
-          </button>
+        {(hasDetail || fieldEvidence) && (
+          <div style={{ display: 'flex', gap: 6, marginLeft: 12, flexShrink: 0 }}>
+            {fieldEvidence && (
+              <button
+                onClick={() => setShowFields(v => !v)}
+                style={{ background: 'none', border: '1px solid #e0e0e0', borderRadius: 4, padding: '4px 10px', fontSize: 12, color: showFields ? '#1e88e5' : '#757575', cursor: 'pointer', whiteSpace: 'nowrap' }}
+              >
+                {showFields ? 'Hide fields ▲' : 'View fields ▼'}
+              </button>
+            )}
+            {hasDetail && (
+              <button
+                onClick={() => setExpanded(v => !v)}
+                style={{ background: 'none', border: '1px solid #e0e0e0', borderRadius: 4, padding: '4px 10px', fontSize: 12, color: '#757575', cursor: 'pointer', whiteSpace: 'nowrap' }}
+              >
+                {expanded ? 'Hide ▲' : 'Show detail ▼'}
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -300,10 +327,39 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
       {/* Step 2: Low-confidence classification confirmation banner */}
       {stepNum === 2 && payload?.userConfirmationRequired && classificationConfirmCard}
 
+      {/* Field evidence — separate toggle from detail */}
+      {showFields && fieldEvidence && (
+        <div style={{ marginTop: 12, borderTop: '1px solid #f0f0f0', paddingTop: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: '#9e9e9e', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Detected fields</div>
+            {fieldEvidence.bank?.length > 0 && (
+              <div style={{ display: 'flex', gap: 4 }}>
+                {['ledger', 'bank'].map(tab => (
+                  <button
+                    key={tab}
+                    onClick={() => setSchemaTab(tab)}
+                    style={{
+                      padding: '3px 10px', fontSize: 11, fontWeight: 600, borderRadius: 4, cursor: 'pointer',
+                      border: `1px solid ${schemaTab === tab ? (tab === 'ledger' ? '#2e7d32' : '#1565c0') : '#e0e0e0'}`,
+                      background: schemaTab === tab ? (tab === 'ledger' ? '#e8f5e9' : '#e3f2fd') : '#fff',
+                      color: schemaTab === tab ? (tab === 'ledger' ? '#2e7d32' : '#1565c0') : '#757575',
+                      textTransform: 'uppercase', letterSpacing: '0.3px',
+                    }}
+                  >
+                    {tab === 'ledger' ? 'Ledger' : 'Bank'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <FieldEvidenceTable fields={schemaTab === 'bank' && fieldEvidence.bank?.length > 0 ? fieldEvidence.bank : fieldEvidence.ledger} />
+        </div>
+      )}
+
       {expanded && (
         <div style={{ marginTop: 14, borderTop: '1px solid #f0f0f0', paddingTop: 12 }}>
           {microSteps?.length > 0 && (
-            <div style={{ marginBottom: fieldEvidence ? 14 : 0 }}>
+            <div>
               <div style={{ fontSize: 11, fontWeight: 600, color: '#9e9e9e', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8 }}>Agent steps</div>
               {microSteps.map(ms => (
                 <div key={ms.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0' }}>
@@ -317,34 +373,6 @@ function StepOutputCard({ stepNum, stepName, output, isActive, microSteps, hitlC
                   <span style={{ fontSize: 13, color: ms.status === 'pending' ? '#9e9e9e' : '#424242' }}>{ms.label}</span>
                 </div>
               ))}
-            </div>
-          )}
-
-          {fieldEvidence && (
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: '#9e9e9e', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Detected fields</div>
-                {fieldEvidence.bank?.length > 0 && (
-                  <div style={{ display: 'flex', gap: 4 }}>
-                    {['ledger', 'bank'].map(tab => (
-                      <button
-                        key={tab}
-                        onClick={() => setSchemaTab(tab)}
-                        style={{
-                          padding: '3px 10px', fontSize: 11, fontWeight: 600, borderRadius: 4, cursor: 'pointer',
-                          border: `1px solid ${schemaTab === tab ? (tab === 'ledger' ? '#2e7d32' : '#1565c0') : '#e0e0e0'}`,
-                          background: schemaTab === tab ? (tab === 'ledger' ? '#e8f5e9' : '#e3f2fd') : '#fff',
-                          color: schemaTab === tab ? (tab === 'ledger' ? '#2e7d32' : '#1565c0') : '#757575',
-                          textTransform: 'uppercase', letterSpacing: '0.3px',
-                        }}
-                      >
-                        {tab === 'ledger' ? 'Ledger' : 'Bank'}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <FieldEvidenceTable fields={schemaTab === 'bank' && fieldEvidence.bank?.length > 0 ? fieldEvidence.bank : fieldEvidence.ledger} />
             </div>
           )}
 
@@ -631,7 +659,7 @@ function DataTab({ ingestionId }) {
 export function AgentProgress() {
   const { id: ingestionId } = useParams();
   const { persona } = usePersona();
-  const { configName } = useAgentOnboarding();
+  const { configName, reconDomain, setReconDomain } = useAgentOnboarding();
 
   const [pipelineStatus, setPipelineStatus] = useState(null);
   const [stepOutputs, setStepOutputs] = useState({});
@@ -654,8 +682,8 @@ export function AgentProgress() {
       setAuditEntries(auditRes.entries ?? []);
 
       // Fetch outputs for all steps that have completed or are active
-      // Step 3b uses internal key 33; ordering: 1,2,3,33,4,5,6,7,8,9,10,11
-      const STEP_ORDER = [1, 2, 3, 33, 4, 5, 6, 7, 8, 9, 10, 11];
+      // Step 3b uses internal key 33; ordering: 0,1,2,3,33,4,5,6,7,8,9
+      const STEP_ORDER = [0, 1, 2, 3, 33, 4, 5, 6, 7, 8, 9];
       const curIdx = STEP_ORDER.indexOf(status.currentStep);
       const stateKey = (n) => n === 33 ? '3B' : String(n);
       const stepsToFetch = [...new Set([
@@ -668,6 +696,8 @@ export function AgentProgress() {
             || s === 'DRAFT_PRODUCED';
         }),
         ...(status.currentStep > 0 ? [status.currentStep] : []),
+        // Always fetch step 2 output alongside step 1 (combined in UI)
+        ...(status.currentStep >= 2 || status.currentState.includes('STEP2') ? [2] : []),
       ])];
 
       const newOutputs = {};
@@ -722,11 +752,39 @@ export function AgentProgress() {
   const isDone  = currentState === 'CONFIGURATION_ACTIVATED' || currentState === 'DRAFT_PRODUCED';
   const agentConfidence = calcConfidence(stepOutputs); // null until first scored step completes
 
+  const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
+  const [confirmedClassification, setConfirmedClassification] = useState(null);
+  const [step0Selection, setStep0Selection] = useState(null); // pre-confirm highlight
+  const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'data' // user override
+  const [recTypeMismatch, setRecTypeMismatch] = useState(false);
+
   // Classification from status (available immediately after ingest)
   const classification = pipelineStatus?.classification;
   const classificationConfidence = pipelineStatus?.classificationConfidence;
   const classificationReason = pipelineStatus?.classificationReason;
   const classificationNeedsConfirm = pipelineStatus?.userConfirmationRequired && !confirmedClassification;
+
+  // Detect mismatch between agent-detected domain and user-selected reconDomain
+  // If they match, auto-confirm silently (no user input needed)
+  useEffect(() => {
+    if (classification && reconDomain && !confirmedClassification) {
+      const detected = classification.toLowerCase();
+      if (detected === reconDomain.toLowerCase()) {
+        // Match — auto-confirm silently
+        setConfirmedClassification(classification);
+        setRecTypeMismatch(false);
+        api.resolveHITL(ingestionId, 0, {
+          action: 'APPROVE',
+          operatorId: persona === 'approver' ? 'business-approver' : 'technical-configurator',
+          reason: 'Auto-confirmed — agent detection matches user selection',
+          editedValue: { classificationType: classification },
+        }).catch(() => {});
+      } else {
+        // Mismatch — show warning and ask user to confirm
+        setRecTypeMismatch(true);
+      }
+    }
+  }, [classification, reconDomain, confirmedClassification]);
 
   // Scroll to top when pipeline completes
   useEffect(() => {
@@ -742,10 +800,6 @@ export function AgentProgress() {
     status: deriveStepStatus(s.number, currentState, currentStep),
     duration: stepOutputs[s.number]?.output ? '✓' : null,
   }));
-
-  const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
-  const [confirmedClassification, setConfirmedClassification] = useState(null);
-  const [activeTab, setActiveTab] = useState('pipeline'); // 'pipeline' | 'data' // user override
 
   const activeStepDef = STEP_DEFS.find(s => s.number === currentStep) ?? STEP_DEFS[0];
   const activityEntries = auditToActivity(auditEntries);
@@ -801,53 +855,9 @@ export function AgentProgress() {
           <>
         <div className={styles.pageHeader}>
           <h1 className={styles.pageTitle}>
-            {isDone ? 'Configuration Activated' : `Step ${currentStep === 33 ? '3b' : currentStep}: ${activeStepDef.name}`}
+            {isDone ? 'Configuration Activated' : `Step ${currentStep === 3 ? '2a' : currentStep === 33 ? '2b' : currentStep === 4 ? '3' : currentStep === 6 ? '4' : currentStep === 7 ? '5' : currentStep === 8 ? '6' : currentStep === 9 ? '7' : currentStep}: ${activeStepDef.name}`}
           </h1>
         </div>
-
-        {/* Classification banner — shown as soon as file is ingested */}
-        {classification && (
-          <div style={{
-            marginBottom: 16, padding: '12px 16px', borderRadius: 8,
-            background: classificationNeedsConfirm ? '#fff8e1' : classification === 'CASH' ? '#e8f5e9' : '#e3f2fd',
-            border: `1px solid ${classificationNeedsConfirm ? '#f9a825' : classification === 'CASH' ? '#2e7d32' : '#1565c0'}`,
-            fontFamily: 'var(--font-family)',
-          }}>
-            {classificationNeedsConfirm ? (
-              <>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#f57f17', marginBottom: 6 }}>
-                  ⚠️ Classification confidence is {Math.round((classificationConfidence ?? 0) * 100)}% — please confirm how to treat this file
-                </div>
-                <div style={{ fontSize: 13, color: '#424242', marginBottom: 10 }}>
-                  Agent recommends: <strong>{classification}</strong> — {classificationReason}
-                </div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  {['CASH', 'NON_CASH', 'UNKNOWN'].map(opt => (
-                    <button
-                      key={opt}
-                      onClick={() => setConfirmedClassification(opt)}
-                      style={{
-                        padding: '6px 14px', borderRadius: 4, fontSize: 13, cursor: 'pointer',
-                        background: classification === opt ? '#1e88e5' : '#fff',
-                        color: classification === opt ? '#fff' : '#424242',
-                        border: `1px solid ${classification === opt ? '#1e88e5' : '#e0e0e0'}`,
-                        fontFamily: 'var(--font-family)',
-                      }}
-                    >
-                      {opt === 'CASH' ? '💵 Cash' : opt === 'NON_CASH' ? '📊 Non-Cash' : '❓ Unknown'}
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div style={{ fontSize: 13, color: classification === 'CASH' ? '#2e7d32' : '#1565c0', fontWeight: 500 }}>
-                {classification === 'CASH' ? '💵' : '📊'} Detected: {classification === 'CASH' ? 'Cash file' : 'Non-cash file'}
-                {confirmedClassification ? ' (confirmed by you)' : ` · ${Math.round((classificationConfidence ?? 0) * 100)}% confidence`}
-                {classificationReason && <span style={{ fontWeight: 400, color: '#757575', marginLeft: 8 }}>— {classificationReason}</span>}
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Final config card */}
         {isDone && <FinalConfigCard draft={draft} configName={configName} />}
@@ -855,9 +865,190 @@ export function AgentProgress() {
         {/* Per-step output cards — HITL-T rendered inline at the active step (issue 5) */}
         <div className={styles.section}>
           {STEP_DEFS.map(s => {
+            // Step 0: Data Classification — only asks user if mismatch detected
+            if (s.number === 0) {
+              const step0Status = deriveStepStatus(0, currentState, currentStep);
+              const isStep0Active = step0Status === 'active';
+              const isStep0Done = step0Status === 'complete';
+              if (!classification && !isStep0Active && !isStep0Done) return null;
+
+              const RECON_TYPES = [
+                { value: 'CASH', icon: '💰', label: 'Cash' },
+                { value: 'DATA', icon: '📊', label: 'Data' },
+                { value: 'SECURITY', icon: '🔐', label: 'Security' },
+                { value: 'PAYMENT', icon: '💳', label: 'Payment' },
+              ];
+
+              const detected = classification ?? null;
+              const confPct = Math.round((classificationConfidence ?? 0) * 100);
+              const userChoice = confirmedClassification;
+
+              // If auto-confirmed (match), show minimal completed card
+              if (userChoice && !recTypeMismatch) {
+                return (
+                  <div key={0} style={{
+                    background: '#fff',
+                    border: '1px solid #e0e0e0',
+                    borderLeft: '4px solid #2e7d32',
+                    borderRadius: 8, padding: '14px 18px', marginBottom: 10,
+                    fontFamily: 'var(--font-family)',
+                  }}>
+                    <div style={{ fontSize: 11, fontWeight: 600, color: '#757575', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Step 0 · Data Classification
+                    </div>
+                    <div style={{ marginTop: 8, fontSize: 13, color: '#424242' }}>
+                      ✓ {RECON_TYPES.find(r => r.value === userChoice)?.icon} {RECON_TYPES.find(r => r.value === userChoice)?.label} reconciliation — {confPct}% confidence
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div key={0} style={{
+                  background: '#fff',
+                  border: `1px solid ${isStep0Active && !userChoice ? '#1e88e5' : userChoice ? '#e0e0e0' : '#e0e0e0'}`,
+                  borderLeft: `4px solid ${userChoice ? '#2e7d32' : isStep0Active ? '#1e88e5' : '#e0e0e0'}`,
+                  borderRadius: 8, padding: '14px 18px', marginBottom: 10,
+                  fontFamily: 'var(--font-family)',
+                }}>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: '#757575', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    Step 0 · Data Classification
+                  </div>
+
+                  {/* Confidence gauge inline */}
+                  {agentConfidence != null && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10, marginBottom: 8 }}>
+                      <div style={{
+                        width: 48, height: 48, borderRadius: '50%',
+                        border: `3px solid ${agentConfidence >= 80 ? '#2e7d32' : agentConfidence >= 60 ? '#f57f17' : '#b71c1c'}`,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontSize: 13, fontWeight: 600, color: '#424242',
+                      }}>
+                        {agentConfidence}%
+                      </div>
+                      <span style={{ fontSize: 13, color: '#757575' }}>Overall confidence</span>
+                    </div>
+                  )}
+
+                  {/* File summary */}
+                  {stepOutputs[1]?.output?.payload?.metadata && (
+                    <div style={{ marginTop: 8, marginBottom: 10, fontSize: 12, color: '#757575' }}>
+                      Files: {stepOutputs[1].output.payload.metadata.fileName}
+                      {stepOutputs[1].output.payload.bankFile ? `, ${stepOutputs[1].output.payload.bankFile.fileName}` : ''}
+                    </div>
+                  )}
+
+                  {/* Always show classification + confirmation */}
+                  {classification ? (
+                    <div style={{ marginTop: 8 }}>
+                      {detected && (
+                        <div style={{ fontSize: 13, color: '#424242', marginBottom: 10 }}>
+                          Agent detected: <strong>{detected}</strong> ({confPct}% confidence)
+                          {classificationReason && <span style={{ color: '#757575' }}> — {classificationReason}</span>}
+                        </div>
+                      )}
+
+                      {!userChoice && (
+                        <div style={{
+                          padding: '10px 14px', borderRadius: 6, marginBottom: 12,
+                          background: '#fff8e1', border: '1px solid #f9a825',
+                          fontSize: 13, color: '#f57f17', fontWeight: 500,
+                        }}>
+                          ⚠️ Mismatch: you selected "{reconDomain}" but the agent detected "{classification}". Please confirm the correct type below.
+                        </div>
+                      )}
+
+                      <div style={{ fontSize: 13, fontWeight: 600, color: '#0d2137', marginBottom: 8 }}>
+                        {userChoice ? 'Confirmed reconciliation type:' : 'Select the reconciliation type:'}
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        {RECON_TYPES.map(opt => {
+                          const isDetected = detected === opt.value;
+                          const isHighlighted = userChoice ? userChoice === opt.value : step0Selection === opt.value;
+                          const isLocked = !!userChoice;
+                          return (
+                            <button
+                              key={opt.value}
+                              onClick={() => { if (!isLocked) setStep0Selection(opt.value); }}
+                              disabled={isLocked && userChoice !== opt.value}
+                              style={{
+                                padding: '8px 16px', borderRadius: 6, fontSize: 13,
+                                cursor: isLocked ? 'default' : 'pointer',
+                                background: isHighlighted ? '#1e88e5' : '#fff',
+                                color: isHighlighted ? '#fff' : isLocked ? '#bdbdbd' : '#424242',
+                                border: `1px solid ${isHighlighted ? '#1e88e5' : isDetected && !isLocked ? '#90caf9' : '#e0e0e0'}`,
+                                fontFamily: 'var(--font-family)',
+                                fontWeight: isHighlighted ? 600 : 400,
+                                opacity: isLocked && !isHighlighted ? 0.5 : 1,
+                                transition: 'all 150ms ease',
+                              }}
+                            >
+                              {opt.icon} {opt.label}
+                              {isDetected && !isHighlighted && !isLocked && (
+                                <span style={{ fontSize: 11, color: '#1e88e5', marginLeft: 6 }}>recommended</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Confirm / Change buttons */}
+                      {!userChoice && step0Selection && (
+                        <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center' }}>
+                          <button
+                            onClick={() => {
+                              setConfirmedClassification(step0Selection);
+                              setRecTypeMismatch(false);
+                              setReconDomain(step0Selection.toLowerCase());
+                              // Send confirmation to backend to unblock Step 1
+                              api.resolveHITL(ingestionId, 0, {
+                                action: 'APPROVE',
+                                operatorId: persona === 'approver' ? 'business-approver' : 'technical-configurator',
+                                reason: 'User confirmed reconciliation type',
+                                editedValue: { classificationType: step0Selection },
+                              }).catch(() => {});
+                            }}
+                            style={{
+                              padding: '8px 20px', borderRadius: 6, fontSize: 13, fontWeight: 600,
+                              background: '#1e88e5', color: '#fff', border: 'none', cursor: 'pointer',
+                              fontFamily: 'var(--font-family)', transition: 'opacity 150ms ease',
+                            }}
+                          >
+                            Confirm selection
+                          </button>
+                          <button
+                            onClick={() => setStep0Selection(null)}
+                            style={{
+                              padding: '8px 16px', borderRadius: 6, fontSize: 13,
+                              background: '#fff', color: '#757575', border: '1px solid #e0e0e0',
+                              cursor: 'pointer', fontFamily: 'var(--font-family)',
+                            }}
+                          >
+                            Clear
+                          </button>
+                        </div>
+                      )}
+                      {userChoice && (
+                        <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 12 }}>
+                          <span style={{ fontSize: 12, color: '#2e7d32', fontWeight: 500 }}>
+                            ✓ {RECON_TYPES.find(r => r.value === userChoice)?.label} reconciliation confirmed
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  ) : isStep0Active ? (
+                    <div style={{ marginTop: 8, fontSize: 13, color: '#757575' }}>⏳ Analyzing uploaded files…</div>
+                  ) : null}
+                </div>
+              );
+            }
+
             const isActive = s.number === currentStep && !isDone;
             const hasOutput = stepOutputs[s.number]?.output || isActive;
             if (!hasOutput) return null;
+
+            // For combined step 1, also check if step 2 is active
+            const isCombinedActive = s.number === 1 && (currentStep === 1 || currentStep === 2) && !isDone;
 
             // No inline classification card needed — shown at top level
             const classificationConfirmCard = null;
@@ -878,16 +1069,18 @@ export function AgentProgress() {
             ) : null;
 
             return (
-              <StepOutputCard
-                key={s.number}
-                stepNum={s.number}
-                stepName={s.name}
-                output={stepOutputs[s.number]?.output}
-                isActive={isActive}
-                microSteps={stepOutputs[s.number]?.detail?.microSteps}
-                hitlCard={inlineHITL}
-                classificationConfirmCard={classificationConfirmCard}
-              />
+              <div key={s.number}>
+                <StepOutputCard
+                  stepNum={s.number}
+                  stepName={s.name}
+                  output={stepOutputs[s.number]?.output}
+                  formatOutput={s.number === 1 ? stepOutputs[2]?.output : undefined}
+                  isActive={isCombinedActive && !stepOutputs[2]?.output}
+                  microSteps={stepOutputs[s.number]?.detail?.microSteps}
+                  hitlCard={inlineHITL}
+                  classificationConfirmCard={classificationConfirmCard}
+                />
+              </div>
             );
           })}
         </div>

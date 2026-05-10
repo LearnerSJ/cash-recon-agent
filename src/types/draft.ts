@@ -150,4 +150,6 @@ export interface PreMatchConfigDraft {
   confidenceMetadata: ConfidenceMetadata;
   /** Audit trail summary for this draft. */
   auditMetadata: AuditMetadata;
+  /** Output from Step 7: Properties configuration (optional, added by 7.14). */
+  propertiesConfig?: import('./properties.js').PropertiesConfig;
 }

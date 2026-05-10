@@ -2,8 +2,7 @@ import styles from './FieldEvidenceTable.module.css';
 
 export function FieldEvidenceTable({ fields }) {
   return (
-    <details className={styles.wrapper}>
-      <summary className={styles.summary}>View raw field evidence</summary>
+    <div className={styles.wrapper}>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -24,6 +23,6 @@ export function FieldEvidenceTable({ fields }) {
           ))}
         </tbody>
       </table>
-    </details>
+    </div>
   );
 }

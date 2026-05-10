@@ -6,6 +6,7 @@ import { Dashboard } from './pages/Dashboard/Dashboard.jsx';
 import { AgentIntentPage } from './pages/AgentIntent/AgentIntentPage.jsx';
 import { AgentFileInputPage } from './pages/AgentFileInput/AgentFileInputPage.jsx';
 import { AgentContractPage } from './pages/AgentContract/AgentContractPage.jsx';
+import { AgentSelectPage } from './pages/AgentSelect/AgentSelectPage.jsx';
 import { AgentProgress } from './pages/AgentProgress/AgentProgress.jsx';
 import './styles/tokens.css';
 
@@ -27,6 +28,7 @@ export function App() {
                 <AgentOnboardingProvider>
                   <Routes>
                     <Route path="intent"    element={<AgentIntentPage />} />
+                    <Route path="select"    element={<AgentSelectPage />} />
                     <Route path="files"     element={<AgentFileInputPage />} />
                     <Route path="contract"  element={<AgentContractPage />} />
                     {/* Existing pipeline progress — must be last (dynamic segment) */}

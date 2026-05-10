@@ -1,0 +1,98 @@
+@import '../../../styles/tokens.css';
+
+.panel {
+  background: var(--color-card-bg);
+  border: 0.928px solid var(--color-hitlt-text);
+  border-left: 4px solid var(--color-hitlt-text);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-family);
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.section {
+  margin-bottom: var(--space-4);
+}
+
+.sectionLabel {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  font-size: var(--text-sm);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  min-width: 160px;
+  flex-shrink: 0;
+}
+
+.value {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.ruleList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ruleList li {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  padding: var(--space-1) 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 0.928px solid var(--color-border);
+}
+
+.btnConfirm {
+  background: var(--color-hitlt-text);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 9.281px 18.561px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.btnConfirm:hover { opacity: 0.88; }
+
+.btnBack {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-family: var(--font-family);
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}

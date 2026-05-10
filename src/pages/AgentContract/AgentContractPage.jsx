@@ -38,22 +38,23 @@ const CARDS = [
 
 function suggestConfigName(files) {
   const date = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
-  if (!files.length) return `Cash Recon Config ${date}`;
+  if (!files.length) return `Recon_Config_${date}`;
   const base = files[0].name
     .replace(/\.[^.]+$/, '')
-    .replace(/[_\-]+/g, ' ')
+    .replace(/[_\-]+/g, '_')
     .trim();
   // If the filename is meaningful (not just generic like "file" or "data"), use it
   const generic = /^(file|data|upload|document|doc|test|sample)$/i.test(base);
-  if (generic || base.length < 3) return `Cash Recon Config ${date}`;
-  return base.replace(/\b\w/g, c => c.toUpperCase());
+  if (generic || base.length < 3) return `Recon_Config_${date}`;
+  return base.replace(/\b\w/g, c => c.toUpperCase()).replace(/\s+/g, '_');
 }
 
 export function AgentContractPage() {
-  const { files, setConfigName: saveConfigName, setIngestionId, sides, setSides, recordType, setRecordType, reconciliationType, setReconciliationType } = useAgentOnboarding();
+  const { files, setConfigName: saveConfigName, setIngestionId, sides, setSides, recordType, setRecordType, reconciliationType, setReconciliationType, unmatchedPolicy, setUnmatchedPolicy } = useAgentOnboarding();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [showWorkflow, setShowWorkflow] = useState(false);
   const [configName, setConfigName] = useState(() => suggestConfigName(files));
 
   useEffect(() => { setConfigName(suggestConfigName(files)); }, [files]);
@@ -105,8 +106,8 @@ export function AgentContractPage() {
             <input
               className={styles.nameInput}
               value={configName}
-              onChange={e => setConfigName(e.target.value)}
-              placeholder="e.g. HSBC GBP Nostro"
+              onChange={e => setConfigName(e.target.value.replace(/\s+/g, '_'))}
+              placeholder="e.g. HSBC_GBP_Nostro"
             />
           </div>
           <div className={styles.nameHint}>Auto-suggested from your file. Edit before starting.</div>
@@ -124,8 +125,8 @@ export function AgentContractPage() {
               <input
                 className={styles.nameInput}
                 value={configName}
-                onChange={e => setConfigName(e.target.value)}
-                placeholder="e.g. HSBC GBP Nostro"
+                onChange={e => setConfigName(e.target.value.replace(/\s+/g, '_'))}
+                placeholder="e.g. HSBC_GBP_Nostro"
                 style={{ width: '100%' }}
               />
             </div>
@@ -187,24 +188,82 @@ export function AgentContractPage() {
               ))}
             </div>
           </div>
+
+          <div style={{ marginTop: 16 }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#424242', marginBottom: 8 }}>How would you like to manage unmatched data?</div>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              {[
+                { value: 'snapshot', label: 'Snapshot reconciliation', desc: 'Each reconciliation cycle is independent — unmatched items do not carry forward' },
+                { value: 'rolling', label: 'Rolling reconciliation', desc: 'Unmatched items carry forward into the next reconciliation cycle automatically' },
+              ].map(opt => (
+                <label key={opt.value} onClick={() => setUnmatchedPolicy(opt.value)} style={{
+                  flex: '1 1 calc(50% - 6px)', minWidth: 200, padding: '12px 16px', border: `1px solid ${unmatchedPolicy === opt.value ? '#1e88e5' : '#e0e0e0'}`,
+                  borderRadius: 8, cursor: 'pointer', background: unmatchedPolicy === opt.value ? '#f0f7ff' : '#fff',
+                  display: 'flex', alignItems: 'flex-start', gap: 10,
+                }}>
+                  <input type="radio" name="unmatchedPolicy" value={opt.value} checked={unmatchedPolicy === opt.value} onChange={() => setUnmatchedPolicy(opt.value)} style={{ marginTop: 2 }} />
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: '#0d2137' }}>{opt.label}</div>
+                    <div style={{ fontSize: 12, color: '#757575' }}>{opt.desc}</div>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className={styles.fileSummary}>
-          Ready to process: <strong>{n} file{plural}</strong> · Intent: Create a new cash reconciliation
+          Ready to process: <strong>{n} file{plural}</strong> · Intent: Create a new reconciliation
         </div>
 
-        <div className={styles.cards}>
-          {CARDS.map(card => (
-            <div key={card.label} className={styles.card} style={{ borderLeft: `4px solid ${card.accent}` }}>
-              <div className={styles.cardHeader}>
-                <span className={styles.dot} style={{ background: card.accent }} />
-                <span className={styles.cardLabel}>{card.label}</span>
+        <div style={{
+          background: showWorkflow ? '#fff' : '#f0f7ff',
+          border: `1px solid ${showWorkflow ? '#e0e0e0' : '#90caf9'}`,
+          borderRadius: 8, marginBottom: 20, overflow: 'hidden',
+          transition: 'background 200ms ease',
+        }}>
+          <button
+            type="button"
+            onClick={() => setShowWorkflow(v => !v)}
+            style={{
+              width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              padding: '14px 20px', background: 'none', border: 'none', cursor: 'pointer',
+              fontFamily: 'var(--font-family)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 18 }}>📋</span>
+              <div style={{ textAlign: 'left' }}>
+                <div style={{ fontSize: 14, fontWeight: 600, color: '#0d2137' }}>
+                  How the agent works
+                </div>
+                <div style={{ fontSize: 12, color: '#757575', marginTop: 2 }}>
+                  Recommended reading — understand what the agent does automatically and where it needs your input
+                </div>
               </div>
-              <ul className={styles.list}>
-                {card.items.map(item => <li key={item}>{item}</li>)}
-              </ul>
             </div>
-          ))}
+            <span style={{ fontSize: 13, color: '#1e88e5', fontWeight: 500, flexShrink: 0, marginLeft: 12 }}>
+              {showWorkflow ? 'Hide ▲' : 'Review ▼'}
+            </span>
+          </button>
+
+          {showWorkflow && (
+            <div style={{ padding: '0 20px 20px' }}>
+              <div className={styles.cards}>
+                {CARDS.map(card => (
+                  <div key={card.label} className={styles.card} style={{ borderLeft: `4px solid ${card.accent}` }}>
+                    <div className={styles.cardHeader}>
+                      <span className={styles.dot} style={{ background: card.accent }} />
+                      <span className={styles.cardLabel}>{card.label}</span>
+                    </div>
+                    <ul className={styles.list}>
+                      {card.items.map(item => <li key={item}>{item}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {error && <p style={{ color: '#b71c1c', fontSize: 13, marginBottom: 8 }}>{error}</p>}
@@ -212,7 +271,7 @@ export function AgentContractPage() {
         <button
           className={styles.startBtn}
           onClick={handleStart}
-          disabled={submitting || files.length === 0 || !configName.trim()}
+          disabled={submitting || !configName.trim()}
         >
           {submitting ? 'Starting…' : 'Start onboarding'}
         </button>

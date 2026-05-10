@@ -10,6 +10,9 @@ export function AgentOnboardingProvider({ children }) {
   const [sides, setSides] = useState(2);
   const [recordType, setRecordType] = useState('single'); // 'single' | 'multiple'
   const [reconciliationType, setReconciliationType] = useState('single'); // 'single' | 'multiple'
+  const [reconDomain, setReconDomain] = useState(null); // 'cash' | 'data' | 'security' | 'payment'
+  const [unmatchedPolicy, setUnmatchedPolicy] = useState('snapshot'); // 'rolling' | 'snapshot'
+  const [feedRoles, setFeedRoles] = useState({}); // { [fileId]: role }
 
   const addFiles = (newFiles) => setFiles(prev => [...prev, ...newFiles]);
   const removeFile = (id) => setFiles(prev => prev.filter(f => f.id !== id));
@@ -23,6 +26,9 @@ export function AgentOnboardingProvider({ children }) {
       sides, setSides,
       recordType, setRecordType,
       reconciliationType, setReconciliationType,
+      reconDomain, setReconDomain,
+      unmatchedPolicy, setUnmatchedPolicy,
+      feedRoles, setFeedRoles,
     }}>
       {children}
     </AgentOnboardingContext.Provider>

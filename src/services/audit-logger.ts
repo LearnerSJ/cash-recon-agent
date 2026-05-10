@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { AuditEntryType, GateType } from '../types/index.js';
-import type { AuditLogEntry } from '../types/index.js';
+import type { AuditLogEntry, PropertiesFormValues } from '../types/index.js';
 import { AUDIT_LOG_TABLE, putItem, queryItems } from './dynamodb-client.js';
 
 // ---------------------------------------------------------------------------
@@ -124,6 +124,60 @@ export async function logError(
     outcome: 'ERROR',
     details: {
       errorMessage,
+    },
+    timestamp: new Date().toISOString(),
+  };
+
+  await putItem(AUDIT_LOG_TABLE, entry as unknown as Record<string, unknown>);
+}
+
+/**
+ * Logs a property decision submission (wizard form) to the audit log.
+ */
+export async function logPropertyDecision(
+  ingestionId: string,
+  stepNumber: number,
+  operatorId: string,
+  formValues: PropertiesFormValues,
+): Promise<void> {
+  const entry: AuditLogEntry = {
+    auditId: uuidv4(),
+    ingestionId,
+    entryType: AuditEntryType.HUMAN_INTERVENTION,
+    stepNumber,
+    microStep: '7.12',
+    outcome: 'PROPERTY_DECISION_SUBMITTED',
+    details: {
+      operatorId,
+      formValues,
+      regulatoryFlags: formValues.regulatoryFlags,
+      goldenSource: formValues.goldenSource,
+      writeOffThreshold: formValues.writeOffThreshold,
+    } as AuditLogEntry['details'],
+    timestamp: new Date().toISOString(),
+  };
+
+  await putItem(AUDIT_LOG_TABLE, entry as unknown as Record<string, unknown>);
+}
+
+/**
+ * Logs a settings summary confirmation to the audit log.
+ */
+export async function logSettingsConfirmation(
+  ingestionId: string,
+  stepNumber: number,
+  operatorId: string,
+): Promise<void> {
+  const entry: AuditLogEntry = {
+    auditId: uuidv4(),
+    ingestionId,
+    entryType: AuditEntryType.HUMAN_INTERVENTION,
+    stepNumber,
+    microStep: '7.13',
+    outcome: 'SETTINGS_SUMMARY_CONFIRMED',
+    details: {
+      operatorId,
+      decision: 'CONFIRMED',
     },
     timestamp: new Date().toISOString(),
   };

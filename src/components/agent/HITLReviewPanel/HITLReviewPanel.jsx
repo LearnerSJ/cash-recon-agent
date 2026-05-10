@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../../api/client.js';
+import { ValidationAndRulesReview } from './ValidationAndRulesReview.jsx';
+import { PropertiesWizardForm } from '../PropertiesWizardForm/PropertiesWizardForm.jsx';
+import { SettingsSummaryConfirm } from '../SettingsSummaryConfirm/SettingsSummaryConfirm.jsx';
 import styles from './HITLReviewPanel.module.css';
 
 /**
@@ -19,11 +22,24 @@ export function HITLReviewPanel({ stepNumber, payload, schemaColumns = [], onCon
     case 33: return <TransformationRulesReview payload={payload} onConfirm={onConfirm} ingestionId={ingestionId} />;
     case 4:  return <AccountDiscoveryReview payload={payload} schemaColumns={schemaColumns} onConfirm={onConfirm} onSkip={onSkip} />;
     case 5:  return <SelectivenessReview    payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
-    case 7:  return <ValidationRulesReview  payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
+    case 7:
+      // Route to properties wizard if payload has visibility (properties HITL-T)
+      if (payload?.visibility) {
+        return <PropertiesWizardForm payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
+      }
+      // Route to settings summary confirmation if payload indicates summary phase
+      if (payload?.settingsSummary) {
+        return <SettingsSummaryConfirm
+          formValues={payload.settingsSummary.formValues}
+          recType={payload.settingsSummary.recType}
+          enabledRules={payload.settingsSummary.enabledRules ?? []}
+          onConfirm={() => onConfirm({ action: 'APPROVE' })}
+          onBack={onSkip}
+        />;
+      }
+      return <ValidationAndRulesReview payload={payload} schemaColumns={schemaColumns} onConfirm={onConfirm} onSkip={onSkip} />;
     case 8:  return <FieldMappingReview     payload={payload} schemaColumns={schemaColumns} onConfirm={onConfirm} onSkip={onSkip} />;
-    case 9:  return <ToleranceReview        payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
-    case 10: return <ValidationApplyReview  payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
-    case 11: return <TestActivateReview     payload={payload} onConfirm={onConfirm} onSkip={onSkip} ingestionId={ingestionId} />;
+    case 9:  return <TestActivateReview     payload={payload} onConfirm={onConfirm} onSkip={onSkip} ingestionId={ingestionId} />;
     default: return <GenericReview          payload={payload} onConfirm={onConfirm} onSkip={onSkip} />;
   }
 }
@@ -206,17 +222,22 @@ function TransformationRulesReview({ payload, onConfirm, ingestionId }) {
 
         {/* File + view toggles */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 10, alignItems: 'center' }}>
-          {['ledger', 'bank'].map(side => (
-            <button key={side} type="button"
-              onClick={() => switchView(side, dataView)}
-              style={{ padding: '4px 12px', fontSize: 12, fontWeight: 600, borderRadius: 4, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.3px',
-                border: `1px solid ${dataSide === side ? (side === 'ledger' ? '#2e7d32' : '#1565c0') : '#e0e0e0'}`,
-                background: dataSide === side ? (side === 'ledger' ? '#e8f5e9' : '#e3f2fd') : '#fff',
-                color: dataSide === side ? (side === 'ledger' ? '#2e7d32' : '#1565c0') : '#757575',
-              }}>
-              {side}
-            </button>
-          ))}
+          {['ledger', 'bank'].map(side => {
+            const isActive = ruleTarget === 'both' ? true : dataSide === side;
+            const activeColor = side === 'ledger' ? '#2e7d32' : '#1565c0';
+            const activeBg = side === 'ledger' ? '#e8f5e9' : '#e3f2fd';
+            return (
+              <button key={side} type="button"
+                onClick={() => switchView(side, dataView)}
+                style={{ padding: '4px 12px', fontSize: 12, fontWeight: 600, borderRadius: 4, cursor: 'pointer', textTransform: 'uppercase', letterSpacing: '0.3px',
+                  border: `1px solid ${isActive ? activeColor : '#e0e0e0'}`,
+                  background: isActive ? activeBg : '#fff',
+                  color: isActive ? activeColor : '#757575',
+                }}>
+                {side}
+              </button>
+            );
+          })}
           <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
             {['raw', 'transformed'].map(v => (
               <button key={v} type="button"
@@ -628,6 +649,68 @@ const CASH_TARGET_FIELDS = [
   'balance', 'description', 'currency', 'debitCredit', 'counterparty', 'unmapped',
 ];
 
+// ---------------------------------------------------------------------------
+// Step 7 — Validation & Rules (5 cards in one step)
+// ---------------------------------------------------------------------------
+const RECORD_TYPES = ['Balance', 'Transaction', 'Message Sequence'];
+const SIGN_OPTIONS = ['Positive', 'Negative', 'Signed', 'C/D'];
+const PROOFING_DISPLAY = ['Signed numbers', 'C/D marks'];
+const INHERIT_ORDER = ['Largest number', 'Smallest number', 'Latest date', 'Earliest date', 'First A–Z', 'Last A–Z'];
+
+function PerSidePanel({ leftTitle, rightTitle, leftContent, rightContent, leftDisabled, rightDisabled }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div style={{ opacity: leftDisabled ? 0.4 : 1, pointerEvents: leftDisabled ? 'none' : 'auto' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: '#2e7d32', textTransform: 'uppercase', marginBottom: 8, padding: '4px 10px', background: '#e8f5e9', borderRadius: 4, display: 'inline-block' }}>{leftTitle}</div>
+        {leftContent}
+      </div>
+      <div style={{ opacity: rightDisabled ? 0.4 : 1, pointerEvents: rightDisabled ? 'none' : 'auto' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: '#1565c0', textTransform: 'uppercase', marginBottom: 8, padding: '4px 10px', background: '#e3f2fd', borderRadius: 4, display: 'inline-block' }}>{rightTitle}</div>
+        {rightContent}
+      </div>
+    </div>
+  );
+}
+
+function ToggleField({ label, value, onChange }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f0f0f0' }}>
+      <span style={{ fontSize: 13, color: '#424242' }}>{label}</span>
+      <button type="button" onClick={() => onChange(!value)}
+        style={{ width: 40, height: 22, borderRadius: 11, border: 'none', cursor: 'pointer', background: value ? '#1e88e5' : '#e0e0e0', position: 'relative', transition: 'background 150ms' }}>
+        <span style={{ position: 'absolute', top: 2, left: value ? 20 : 2, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'left 150ms', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+      </button>
+    </div>
+  );
+}
+
+function SelectField({ label, value, onChange, options }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #f0f0f0' }}>
+      <span style={{ fontSize: 13, color: '#424242' }}>{label}</span>
+      <select value={value} onChange={e => onChange(e.target.value)}
+        style={{ padding: '4px 8px', border: '1px solid #e0e0e0', borderRadius: 4, fontSize: 12, fontFamily: 'var(--font-family)' }}>
+        {options.map(o => <option key={o} value={o}>{o}</option>)}
+      </select>
+    </div>
+  );
+}
+
+function CollapsibleBlock({ title, expanded, onToggle, children, onCopy }) {
+  return (
+    <div style={{ border: '1px solid #e0e0e0', borderRadius: 6, marginBottom: 8, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: '#fafafa', cursor: 'pointer' }} onClick={onToggle}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#0d2137' }}>{title}</span>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          {onCopy && <button type="button" onClick={e => { e.stopPropagation(); onCopy(); }} style={{ fontSize: 11, color: '#1e88e5', background: 'none', border: '1px solid #90caf9', borderRadius: 4, padding: '2px 8px', cursor: 'pointer' }}>Copy from other side</button>}
+          <span style={{ fontSize: 12, color: '#757575' }}>{expanded ? '▲' : '▼'}</span>
+        </div>
+      </div>
+      {expanded && <div style={{ padding: '10px 12px' }}>{children}</div>}
+    </div>
+  );
+}
+
 function FieldMappingReview({ payload, schemaColumns, onConfirm, onSkip }) {
   const rec = payload?.recommendation?.suggestedValue ?? {};
 
@@ -636,7 +719,15 @@ function FieldMappingReview({ payload, schemaColumns, onConfirm, onSkip }) {
 
   // Build initial pairings: for each ledger column, find the bank column with the same targetField
   const buildPairings = (ledger) => ledger.map(m => {
-    const bankMatch = bankPool.find(b => b.targetField === m.targetField && m.targetField !== 'unmapped') ?? null;
+    // First try: match by targetField
+    let bankMatch = bankPool.find(b => b.targetField === m.targetField && m.targetField !== 'unmapped') ?? null;
+    // Second try: exact name match (case-insensitive)
+    if (!bankMatch) {
+      bankMatch = bankPool.find(b => b.sourceColumn.toLowerCase() === m.sourceColumn.toLowerCase()) ?? null;
+      if (bankMatch) {
+        bankMatch = { ...bankMatch, confidence: 0.95 };
+      }
+    }
     return { ledger: m, bank: bankMatch, excluded: false };
   });
 
@@ -645,11 +736,15 @@ function FieldMappingReview({ payload, schemaColumns, onConfirm, onSkip }) {
   const updateBankPairing = (idx, bankSourceColumn) => {
     setPairings(prev => prev.map((p, i) => {
       if (i !== idx) return p;
-      const bankCol = bankSourceColumn
-        ? (bankPool.find(b => b.sourceColumn === bankSourceColumn) ?? null)
-        : null;
-      // Always return a new object so React detects the change
-      return { ...p, bank: bankCol ? { ...bankCol } : null };
+      if (!bankSourceColumn) return { ...p, bank: null };
+      const bankCol = bankPool.find(b => b.sourceColumn === bankSourceColumn) ?? null;
+      if (!bankCol) return { ...p, bank: null };
+      // Recalculate confidence: boost if target fields match, penalise if they don't
+      const fieldsMatch = bankCol.targetField === p.ledger.targetField && p.ledger.targetField !== 'unmapped';
+      const adjustedConfidence = fieldsMatch
+        ? Math.min(1.0, (p.ledger.confidence + bankCol.confidence) / 2 + 0.15)
+        : Math.max(0.2, (p.ledger.confidence + bankCol.confidence) / 2 - 0.20);
+      return { ...p, bank: { ...bankCol, confidence: adjustedConfidence } };
     }));
   };
 

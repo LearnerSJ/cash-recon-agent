@@ -6,15 +6,15 @@ import styles from './AgentIntentPage.module.css';
 const OPTIONS = [
   {
     value: 'new_cash_recon',
-    label: 'Create a new cash reconciliation',
+    label: 'Create a new reconciliation',
     description: 'Upload files and let the agent configure your reconciliation end-to-end.',
     disabled: false,
   },
   {
     value: 'amend',
     label: 'Amend an existing configuration',
-    description: 'Coming soon',
-    disabled: true,
+    description: 'View and modify your existing reconciliation configurations.',
+    disabled: false,
   },
   {
     value: 'diagnostic',
@@ -31,7 +31,7 @@ export function AgentIntentPage() {
 
   const handleContinue = () => {
     setIntent(selected);
-    navigate('/agent/onboarding/files');
+    navigate('/agent/onboarding/select');
   };
 
   return (

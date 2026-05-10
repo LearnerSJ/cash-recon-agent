@@ -80,7 +80,7 @@ export function StepSidebar({ configName, configStatus, steps, agentConfidence, 
               <div className={styles.stepContent}>
                 <div className={styles.stepMeta}>
                   <span className={styles.stepNum}>
-                    {step.number === 3 ? 'Step 3a' : step.number === 33 ? 'Step 3b' : `Step ${step.number}`}
+                    {step.number === 3 ? 'Step 2a' : step.number === 33 ? 'Step 2b' : step.number === 4 ? 'Step 3' : step.number === 6 ? 'Step 4' : step.number === 7 ? 'Step 5' : step.number === 8 ? 'Step 6' : step.number === 9 ? 'Step 7' : `Step ${step.number}`}
                   </span>
                 </div>
                 <div className={styles.stepName}>{step.name}</div>

@@ -7,6 +7,8 @@ import type {
   PreMatchConfigDraft,
   HITLTriagePayload,
   HITLReviewPayload,
+  PropertiesFormValues,
+  PropertyVisibility,
 } from '../types/index.js';
 import { getPipelineState } from '../engine/state-machine.js';
 import { startPipeline } from '../engine/orchestrator.js';
@@ -15,11 +17,12 @@ import {
   CONFIG_DRAFTS_TABLE,
   getItem,
 } from '../services/dynamodb-client.js';
-import { getAuditTrail } from '../services/audit-logger.js';
+import { getAuditTrail, logPropertyDecision, logSettingsConfirmation } from '../services/audit-logger.js';
 import {
   resolveHITLT,
   resolveHITLR,
 } from '../services/hitl-gateway.js';
+import { validatePropertiesForm } from '../engine/properties-validation.js';
 
 // ---------------------------------------------------------------------------
 // Shared response types
@@ -370,6 +373,141 @@ export async function handleGetAuditTrail(
     const entries = await getAuditTrail(ingestionId);
 
     return ok({ ingestionId, entries });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    return serverError(message);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Request types for properties workflow
+// ---------------------------------------------------------------------------
+
+export interface PropertiesFormRequest {
+  operatorId: string;
+  formValues: PropertiesFormValues;
+}
+
+export interface SettingsConfirmRequest {
+  operatorId: string;
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/pipeline/{ingestionId}/properties/resolve
+// ---------------------------------------------------------------------------
+
+/**
+ * Submit the properties wizard form. Validates server-side and resolves HITL-T.
+ */
+export async function handleResolvePropertiesForm(
+  ingestionId: string,
+  request: PropertiesFormRequest,
+): Promise<ApiResponse> {
+  try {
+    if (!ingestionId) {
+      return badRequest('Missing required parameter: ingestionId');
+    }
+    if (!request.operatorId || !request.formValues) {
+      return badRequest('Missing required fields: operatorId, formValues');
+    }
+
+    const state = await getPipelineState(ingestionId);
+    if (!state) {
+      return notFound(`Pipeline not found for ingestionId: ${ingestionId}`);
+    }
+
+    if (!state.currentState.includes('GATE_B_HITLT')) {
+      return badRequest(
+        `Pipeline is not in a HITL-T state. Current state: ${state.currentState}`,
+      );
+    }
+
+    // Extract visibility from the gate payload
+    const gatePayload = state.gateStatus[`step${state.currentStep}`];
+    if (!gatePayload) {
+      return notFound(`No gate payload found for ingestionId: ${ingestionId}`);
+    }
+    const visibility = (gatePayload as { visibility?: PropertyVisibility }).visibility;
+    if (!visibility) {
+      return serverError('Gate payload missing visibility configuration');
+    }
+
+    // Server-side validation
+    const result = validatePropertiesForm(request.formValues, visibility);
+    if (!result.valid) {
+      return { statusCode: 400, body: { error: 'Validation failed', fieldErrors: result.errors } };
+    }
+
+    // Log the property decision
+    await logPropertyDecision(
+      ingestionId,
+      state.currentStep,
+      request.operatorId,
+      request.formValues,
+    );
+
+    // Resolve HITL-T with EDIT action containing the form values
+    await resolveHITLT(
+      ingestionId,
+      state.currentStep,
+      HITLAction.EDIT,
+      request.operatorId,
+      request.formValues,
+    );
+
+    return ok({ resolved: true, formValues: request.formValues });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unknown error';
+    return serverError(message);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// POST /api/pipeline/{ingestionId}/properties/confirm
+// ---------------------------------------------------------------------------
+
+/**
+ * Confirm the settings summary. Resolves the second HITL-T pause.
+ */
+export async function handleConfirmSettingsSummary(
+  ingestionId: string,
+  request: SettingsConfirmRequest,
+): Promise<ApiResponse> {
+  try {
+    if (!ingestionId) {
+      return badRequest('Missing required parameter: ingestionId');
+    }
+    if (!request.operatorId) {
+      return badRequest('Missing required field: operatorId');
+    }
+
+    const state = await getPipelineState(ingestionId);
+    if (!state) {
+      return notFound(`Pipeline not found for ingestionId: ${ingestionId}`);
+    }
+
+    if (!state.currentState.includes('GATE_B_HITLT')) {
+      return badRequest(
+        `Pipeline is not in a HITL-T state. Current state: ${state.currentState}`,
+      );
+    }
+
+    // Log the settings confirmation
+    await logSettingsConfirmation(
+      ingestionId,
+      state.currentStep,
+      request.operatorId,
+    );
+
+    // Resolve HITL-T with APPROVE action
+    await resolveHITLT(
+      ingestionId,
+      state.currentStep,
+      HITLAction.APPROVE,
+      request.operatorId,
+    );
+
+    return ok({ resolved: true, confirmed: true });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return serverError(message);

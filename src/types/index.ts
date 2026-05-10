@@ -5,3 +5,4 @@ export * from './hitl.js';
 export * from './audit.js';
 export * from './draft.js';
 export * from './validators.js';
+export * from './properties.js';

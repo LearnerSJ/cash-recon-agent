@@ -748,11 +748,12 @@ const MICRO_STEPS: Record<number, Array<{ id: string; label: string; model?: str
     { id: '6.3', label: 'Create DRAFT configuration record' },
   ],
   7: [
-    { id: '7.1', label: 'Detect balance rows', model: 'Claude Haiku' },
-    { id: '7.2', label: 'Assess rule applicability', model: 'Claude Sonnet' },
-    { id: '7.2a', label: 'Enable applicable rules' },
-    { id: '7.3', label: 'Execute validation pass' },
-    { id: '7.4', label: 'Assemble PreMatchConfigDraft' },
+    { id: '7.1', label: 'Analyse balance & cash foundation', model: 'Claude Haiku' },
+    { id: '7.2', label: 'Configure data manipulation rules', model: 'Claude Sonnet' },
+    { id: '7.3', label: 'Configure write-off policy' },
+    { id: '7.4', label: 'Configure approval governance' },
+    { id: '7.5', label: 'Configure sign-off rules' },
+    { id: '7.6', label: 'Assemble validation & rules config' },
   ],
   8: [
     { id: '8.1', label: 'Present candidate fields from schema' },
@@ -762,28 +763,13 @@ const MICRO_STEPS: Record<number, Array<{ id: string; label: string; model?: str
     { id: '8.5', label: 'Persist confirmed field mapping' },
   ],
   9: [
-    { id: '9.1', label: 'Propose amount tolerance from schema' },
-    { id: '9.2', label: 'Propose date tolerance' },
-    { id: '9.3', label: 'Set write-off side selection' },
-    { id: '9.4', label: 'Configure write-off reversibility' },
-    { id: '9.5', label: 'Persist tolerance policy' },
-  ],
-  10: [
-    { id: '10.1', label: 'Load confirmed field mapping' },
-    { id: '10.2', label: 'Define duplicate detection rules' },
-    { id: '10.3', label: 'Set sequence & grouping parameters' },
-    { id: '10.4', label: 'Run pre-validation checks' },
-    { id: '10.5', label: 'Detect validation conflicts' },
-    { id: '10.6', label: 'Persist validation configuration' },
-  ],
-  11: [
-    { id: '11.1', label: 'Load sample data from file' },
-    { id: '11.2', label: 'Run dry-run against configuration' },
-    { id: '11.3', label: 'Check account coverage' },
-    { id: '11.4', label: 'Check mapping completeness' },
-    { id: '11.5', label: 'Evaluate acceptance criteria' },
-    { id: '11.6', label: 'Generate readiness report' },
-    { id: '11.7', label: 'Activate configuration' },
+    { id: '9.1', label: 'Load sample data from file' },
+    { id: '9.2', label: 'Run dry-run against configuration' },
+    { id: '9.3', label: 'Check account coverage' },
+    { id: '9.4', label: 'Check mapping completeness' },
+    { id: '9.5', label: 'Evaluate acceptance criteria' },
+    { id: '9.6', label: 'Generate readiness report' },
+    { id: '9.7', label: 'Activate configuration' },
   ],
 };
 
@@ -898,15 +884,11 @@ function buildInfoCard(step: number, fileName: string, p?: PipelineRecord): Reco
       };
     }
     case 7: return {
-      title: 'Validation Setup',
-      mode: 'AUTO — Claude Haiku + Sonnet',
+      title: 'Validation & Rules',
+      mode: 'HITL-T — Configure balance foundation, manipulation, write-offs, approvals & sign-offs',
       fields: [
-        { label: 'Balance Rows', value: '42 detected' },
-        { label: 'Rules Enabled', value: 'Balance Check, Duplicate Detection, Amount Tolerance' },
-        { label: 'Rules Disabled', value: 'FX Rate Check (single currency)' },
-        { label: 'Validation Pass', value: 'PASS' },
-        { label: 'Gate A', value: 'PASS — at least one rule active' },
-        { label: 'Gate B', value: 'PASS — no ambiguous rules' },
+        { label: 'Cards', value: 'Balance & Cash Foundation, Data Manipulation, Write-offs, Approvals, Sign-offs' },
+        { label: 'Gate B', value: 'Requires user confirmation of all 5 configuration cards' },
       ],
     };
     case 8: return {
@@ -918,26 +900,6 @@ function buildInfoCard(step: number, fileName: string, p?: PipelineRecord): Reco
       ],
     };
     case 9: return {
-      title: 'Tolerances & Write-offs',
-      mode: 'HITL-T — Business Analyst approval',
-      fields: [
-        { label: 'Amount Tolerance', value: p ? `${selectTemplate(p).appliedDefaults.toleranceAmount}` : '0.01' },
-        { label: 'Date Tolerance', value: '1 day' },
-        { label: 'Write-off Side', value: 'Both' },
-        { label: 'Gate B', value: 'Requires Business Analyst confirmation' },
-      ],
-    };
-    case 10: return {
-      title: 'Apply Validations',
-      mode: 'HITL-T — Validator review',
-      fields: [
-        { label: 'Duplicate Detection', value: 'Enabled' },
-        { label: 'Sequence Validation', value: 'Enabled' },
-        { label: 'Conflict Check', value: 'Running…' },
-        { label: 'Gate B', value: 'Cannot disable all validations' },
-      ],
-    };
-    case 11: return {
       title: 'Test & Activate',
       mode: 'HITL-T — Confirm Done',
       fields: [
@@ -954,8 +916,8 @@ function buildInfoCard(step: number, fileName: string, p?: PipelineRecord): Reco
 // ---------------------------------------------------------------------------
 // State machine with HITL gates
 // ---------------------------------------------------------------------------
-// Steps that trigger Gate B (HITL-T) — step 5 triggers at low confidence
-const GATE_B_STEPS = new Set([5]);
+// Steps that trigger Gate B (HITL-T) — none by default (step-specific gates handled inline)
+const GATE_B_STEPS = new Set<number>([]);
 // Steps that trigger Gate A (HITL-R) — step 4 triggers for merge approval
 const TERMINAL_STATES_SET = new Set(['CONFIGURATION_ACTIVATED', 'PIPELINE_REJECTED']);
 
@@ -978,29 +940,46 @@ const COMMON_CASH_SCHEMA_FIELDS = [
 
 /** Infer the best Common Cash field for a given column name */
 function inferFieldMapping(colName: string): { field: string; confidence: number } {
-  const n = colName.toLowerCase().replace(/[_\s\-]/g, '');
+  const n = colName.toLowerCase().replace(/[_\s\-\.]/g, '');
   const rules: Array<{ pattern: RegExp; field: string; confidence: number }> = [
-    { pattern: /^(amount|amt|value|debitamount|creditamount|txamt)$/, field: 'amount', confidence: 0.95 },
-    { pattern: /^(valuedate|valdt|valdate|settlementdate|settledate)$/, field: 'valueDate', confidence: 0.95 },
-    { pattern: /^(entrydate|bookdate|postdate|processingdate)$/, field: 'entryDate', confidence: 0.90 },
-    { pattern: /^(reference|ref|txref|transactionref|txid|transactionid|bankref|custref)$/, field: 'reference', confidence: 0.92 },
-    { pattern: /^(accountid|accountno|accountnumber|iban|account|acctid|acctno)$/, field: 'accountId', confidence: 0.95 },
-    { pattern: /^(balance|bal|closingbalance|runningbalance|openingbalance)$/, field: 'balance', confidence: 0.90 },
-    { pattern: /^(description|desc|narrative|details|memo|particulars)$/, field: 'description', confidence: 0.88 },
-    { pattern: /^(currency|ccy|currencycode|iso)$/, field: 'currency', confidence: 0.92 },
-    { pattern: /^(debitcredit|dc|drcr|sign|indicator)$/, field: 'debitCredit', confidence: 0.85 },
-    { pattern: /^(counterparty|beneficiary|originator|party|bic|swift)$/, field: 'counterparty', confidence: 0.82 },
+    // Amount
+    { pattern: /^(amount|amt|value|debitamount|creditamount|txamt|transactionamount|txnamount|trxamount|instdamt|instdamount|instructedamount)$/, field: 'amount', confidence: 0.95 },
+    { pattern: /(amount|amt)/, field: 'amount', confidence: 0.82 },
+    // Value date
+    { pattern: /^(valuedate|valdt|valdate|settlementdate|settledate|settdate|sttlmtdt|valuedt)$/, field: 'valueDate', confidence: 0.95 },
+    { pattern: /(valuedate|valdate|settlementdate|settledate|sttlmtdt)/, field: 'valueDate', confidence: 0.85 },
+    // Entry / booking date
+    { pattern: /^(entrydate|bookdate|bookingdate|postdate|postingdate|processingdate|bookgdate|bookgdt|bkgdt)$/, field: 'entryDate', confidence: 0.92 },
+    { pattern: /(bookingdate|bookdate|entrydate|postdate|postingdate|bkgdt)/, field: 'entryDate', confidence: 0.85 },
+    // Reference
+    { pattern: /^(reference|ref|txref|transactionref|txid|transactionid|bankref|custref|endtoendid|msgid|pmtinfid|instrref|acctsvcrref|ntryref)$/, field: 'reference', confidence: 0.93 },
+    { pattern: /(reference|ref$|txid|transactionid|endtoendid|instrref|acctsvcrref|ntryref)/, field: 'reference', confidence: 0.80 },
+    // Account ID
+    { pattern: /^(accountid|accountno|accountnumber|iban|account|acctid|acctno|acct)$/, field: 'accountId', confidence: 0.95 },
+    { pattern: /(accountid|accountno|accountnumber|iban|acctid|acctno)/, field: 'accountId', confidence: 0.85 },
+    // Balance
+    { pattern: /^(balance|bal|closingbalance|closingbal|runningbalance|openingbalance|openingbal|clsbal|opnbal|clsgbal)$/, field: 'balance', confidence: 0.92 },
+    { pattern: /(balance|bal$|clsbal|opnbal)/, field: 'balance', confidence: 0.78 },
+    // Description / narrative
+    { pattern: /^(description|desc|narrative|details|memo|particulars|addtlntryinf|addtlinf|rmtinf|ustrd|strd|ntrydtls)$/, field: 'description', confidence: 0.90 },
+    { pattern: /(description|desc$|narrative|particulars|addtlntryinf|addtlinf|rmtinf|ustrd|ntrydtls)/, field: 'description', confidence: 0.80 },
+    // Currency
+    { pattern: /^(currency|ccy|currencycode|iso|isoccy|crcycd|instdamtccy)$/, field: 'currency', confidence: 0.93 },
+    { pattern: /(currency|ccy$|currencycode)/, field: 'currency', confidence: 0.82 },
+    // Debit/Credit indicator
+    { pattern: /^(debitcredit|dc|drcr|sign|indicator|cdtdbtind|creditdebitindicator|cdtdbt|dcindicator)$/, field: 'debitCredit', confidence: 0.90 },
+    { pattern: /(debitcredit|drcr|cdtdbtind|cdtdbt|creditdebit|dcindicator)/, field: 'debitCredit', confidence: 0.82 },
+    // Counterparty
+    { pattern: /^(counterparty|beneficiary|originator|party|bic|swift|rltdpties|dbtrname|cdtrname|dbtr|cdtr)$/, field: 'counterparty', confidence: 0.85 },
+    { pattern: /(counterparty|beneficiary|originator|dbtrname|cdtrname|rltdpties)/, field: 'counterparty', confidence: 0.75 },
   ];
   for (const r of rules) {
     if (r.pattern.test(n)) return { field: r.field, confidence: r.confidence };
   }
-  // Partial match
-  if (n.includes('amount') || n.includes('amt')) return { field: 'amount', confidence: 0.70 };
-  if (n.includes('date')) return { field: 'valueDate', confidence: 0.65 };
-  if (n.includes('ref') || n.includes('id')) return { field: 'reference', confidence: 0.60 };
-  if (n.includes('bal')) return { field: 'balance', confidence: 0.65 };
-  if (n.includes('desc') || n.includes('narr')) return { field: 'description', confidence: 0.65 };
-  return { field: 'unmapped', confidence: 0.40 };
+  // Fallback: check if any date-like column
+  if (n.includes('date') || n.includes('dt')) return { field: 'valueDate', confidence: 0.60 };
+  if (n.includes('id') || n.includes('no') || n.includes('number')) return { field: 'reference', confidence: 0.55 };
+  return { field: 'unmapped', confidence: 0.30 };
 }
 
 // ---------------------------------------------------------------------------
@@ -1455,6 +1434,8 @@ function applyRules(rows: Record<string, string>[], rules: TransformRule[]): Rec
 
 const FULL_SEQUENCE = [
   'SESSION_INIT',           // Step 0a
+  'STEP0_GATE_B_HITLT',    // Step 0 — wait for user to confirm recon type
+  'STEP0_COMPLETED',
   'FILE_RECEIVED',
   'STEP1_EXECUTING', 'STEP1_COMPLETED',
   'STEP2_EXECUTING', 'STEP2_COMPLETED',
@@ -1463,19 +1444,14 @@ const FULL_SEQUENCE = [
   'STEP3B_COMPLETED',
   'STEP4_EXECUTING', 'STEP4_GATE_B_HITLT',
   'STEP4_COMPLETED',
-  'STEP5_EXECUTING', 'STEP5_GATE_B_HITLT',
-  'STEP5_COMPLETED',
+  'STEP5_EXECUTING', 'STEP5_COMPLETED',
   'STEP6_EXECUTING', 'STEP6_COMPLETED',
-  'STEP7_EXECUTING', 'STEP7_GATE_B_HITLT',
+  'STEP7_EXECUTING', 'STEP7_GATE_B_HITLT',   // Validation & Rules (5 cards)
   'STEP7_COMPLETED',
-  'STEP8_EXECUTING', 'STEP8_GATE_B_HITLT',
+  'STEP8_EXECUTING', 'STEP8_GATE_B_HITLT',   // Field Mapping
   'STEP8_COMPLETED',
-  'STEP9_EXECUTING', 'STEP9_GATE_B_HITLT',
+  'STEP9_EXECUTING', 'STEP9_GATE_B_HITLT',   // Test & Activate
   'STEP9_COMPLETED',
-  'STEP10_EXECUTING', 'STEP10_GATE_B_HITLT',
-  'STEP10_COMPLETED',
-  'STEP11_EXECUTING', 'STEP11_GATE_B_HITLT',
-  'STEP11_COMPLETED',
   'CONFIGURATION_ACTIVATED',
 ];
 
@@ -1486,8 +1462,7 @@ function buildStepDetail(p: PipelineRecord, step: number, microStepsDone: number
     1: 'File Ingestion', 2: 'Format Detection', 3: 'Schema Profiling',
     33: 'Data Transformation Rules',
     4: 'Account Discovery', 5: 'Selectiveness Assignment', 6: 'Apply Defaults',
-    7: 'Validation Setup', 8: 'Field Mapping', 9: 'Tolerances & Write-offs',
-    10: 'Apply Validations', 11: 'Test & Activate',
+    7: 'Validation & Rules', 8: 'Field Mapping', 9: 'Test & Activate',
   };
   return {
     stepNumber: step,
@@ -1569,21 +1544,19 @@ function buildHITLTPayload(step: number, output: any, p?: PipelineRecord) {
 
     case 7: return {
       gateType: 'GATE_B', stepNumber: step,
-      title: 'Validation Setup — Review Agent Output',
+      title: 'Validation & Rules — Configure All Cards',
       recommendation: {
-        summary: `The agent enabled ${output?.enabledRules?.length ?? 3} validation rules and disabled ${output?.disabledRules?.length ?? 1}. Validation pass result: ${output?.validationPassResult ?? 'PASS'}. Please confirm the rule configuration before producing the final draft.`,
+        summary: 'Configure balance foundation, data manipulation, write-offs, approvals, and sign-offs. All five cards must be reviewed before continuing.',
         suggestedAction: 'APPROVE',
-        suggestedValue: {
-          enabledRules: output?.enabledRules ?? [],
-          disabledRules: output?.disabledRules ?? [],
-          validationPassResult: output?.validationPassResult ?? 'PASS',
-        },
+        suggestedValue: output,
       },
-      confidenceScore: output?.validationPassResult === 'PASS' ? 0.95 : 0.60,
+      confidenceScore: 0.90,
       evidence: [
-        { type: 'ENABLED_RULES', description: `${output?.enabledRules?.length ?? 3} rules enabled`, data: output?.enabledRules ?? [] },
-        { type: 'DISABLED_RULES', description: `${output?.disabledRules?.length ?? 1} rules disabled`, data: output?.disabledRules ?? [] },
-        { type: 'VALIDATION_PASS', description: `Validation pass: ${output?.validationPassResult ?? 'PASS'}`, data: {} },
+        { type: 'BALANCE_FOUNDATION', description: 'Balance processing, proofing, and cross-currency settings', data: {} },
+        { type: 'DATA_MANIPULATION', description: 'Edit, split, and back-out capabilities', data: {} },
+        { type: 'WRITE_OFFS', description: 'Amount-difference exception handling', data: {} },
+        { type: 'APPROVALS', description: 'Manual match governance with tolerance and limits', data: {} },
+        { type: 'SIGN_OFFS', description: 'Per-session sign-off governance', data: {} },
       ],
       availableActions: ['APPROVE', 'EDIT', 'REJECT'],
       createdAt: now(),
@@ -1613,42 +1586,6 @@ function buildHITLTPayload(step: number, output: any, p?: PipelineRecord) {
 
     case 9: return {
       gateType: 'GATE_B', stepNumber: step,
-      title: 'Tolerances & Write-offs — Business Analyst Approval',
-      recommendation: {
-        summary: `Amount tolerance: ${output?.amountTolerance?.value ?? 0.01} ${output?.amountTolerance?.currency ?? 'GBP'}. Date tolerance: ${output?.dateTolerance?.days ?? 1} day(s). Write-off threshold: ${output?.writeOff?.threshold ?? 100}. Please confirm or adjust these policy settings.`,
-        suggestedAction: 'APPROVE',
-        suggestedValue: output,
-      },
-      confidenceScore: 0.80,
-      evidence: [
-        { type: 'AMOUNT_TOLERANCE', description: `Proposed: ${output?.amountTolerance?.value ?? 0.01} ${output?.amountTolerance?.currency ?? 'GBP'}`, data: output?.amountTolerance },
-        { type: 'DATE_TOLERANCE', description: `Proposed: ${output?.dateTolerance?.days ?? 1} day(s) both directions`, data: output?.dateTolerance },
-        { type: 'WRITE_OFF', description: `Threshold: ${output?.writeOff?.threshold ?? 100}, reversible: ${output?.writeOff?.reversible ?? true}`, data: output?.writeOff },
-      ],
-      availableActions: ['APPROVE', 'EDIT', 'REJECT'],
-      createdAt: now(),
-    };
-
-    case 10: return {
-      gateType: 'GATE_B', stepNumber: step,
-      title: 'Apply Validations — Validator Review',
-      recommendation: {
-        summary: `Validation configuration applied. Duplicate detection: ${output?.duplicateDetection?.enabled ? 'enabled' : 'disabled'}. Sequence validation: ${output?.sequenceValidation?.enabled ? 'enabled' : 'disabled'}. ${output?.conflictsDetected?.length ? `${output.conflictsDetected.length} conflict(s) detected.` : 'No conflicts detected.'} Validation status: ${output?.validationStatus ?? 'PASS'}.`,
-        suggestedAction: 'APPROVE',
-        suggestedValue: output,
-      },
-      confidenceScore: output?.validationStatus === 'PASS' ? 0.92 : 0.50,
-      evidence: [
-        { type: 'DUPLICATE_DETECTION', description: `Key fields: ${(output?.duplicateDetection?.keyFields ?? []).join(', ') || 'none'}`, data: output?.duplicateDetection },
-        { type: 'SEQUENCE_VALIDATION', description: `Sequence validation: ${output?.sequenceValidation?.enabled ? 'enabled' : 'disabled'}`, data: output?.sequenceValidation },
-        { type: 'CONFLICTS', description: `${output?.conflictsDetected?.length ?? 0} conflict(s) detected`, data: output?.conflictsDetected },
-      ],
-      availableActions: ['APPROVE', 'EDIT', 'REJECT'],
-      createdAt: now(),
-    };
-
-    case 11: return {
-      gateType: 'GATE_B', stepNumber: step,
       title: 'Test & Activate — Final Confirmation',
       recommendation: {
         summary: `Dry run complete. ${output?.sampleRowsProcessed ?? 0} sample rows processed. Account coverage: ${output?.accountCoverage ?? 100}%. Mapping completeness: ${output?.mappingCompleteness ?? 85}%. All acceptance criteria met. Configuration is ready for activation.`,
@@ -1656,11 +1593,9 @@ function buildHITLTPayload(step: number, output: any, p?: PipelineRecord) {
         suggestedValue: {
           activate: true,
           configurationId: output?.configurationId,
-          // Full config summary for user sign-off
           configSummary: {
             template: (() => { const tmpl = p ? selectTemplate(p) : null; return tmpl ? { identifier: tmpl.identifier, version: tmpl.version, assetClass: tmpl.assetClass, description: tmpl.description } : {}; })(),
             fieldMappings: ((p?.stepOutputs?.['step8'] as any)?.payload?.mappings) ?? [],
-            tolerances: (p?.stepOutputs?.['step9'] as any)?.payload ?? {},
             validationRules: [
               ...(((p?.stepOutputs?.['step7'] as any)?.payload?.enabledRules) ?? []).map((r: any) => ({ ...r, enabled: true })),
               ...(((p?.stepOutputs?.['step7'] as any)?.payload?.disabledRules) ?? []).map((r: any) => ({ ...r, enabled: false })),
@@ -1719,8 +1654,21 @@ function advancePipeline(ingestionId: string) {
 
   const next = FULL_SEQUENCE[idx + 1];
 
+  console.log(`[advancePipeline] ${ingestionId.slice(0,8)} | current=${p.currentState} | next=${next} | step0confirmed=${!!p.stepOutputs['step0']} | classification=${p.classification ?? 'undefined'}`);
+
   // Don't auto-advance past HITL gates — wait for human resolution
-  if (p.currentState.includes('GATE_A') || p.currentState.includes('GATE_B')) return;
+  if (p.currentState.includes('GATE_A') || p.currentState.includes('GATE_B')) {
+    console.log(`[advancePipeline] BLOCKED — at gate: ${p.currentState}`);
+    return;
+  }
+
+  // HARD BLOCK: Step 0 must be confirmed before ANY step beyond STEP0 can run
+  if (!p.stepOutputs['step0'] && !p.classification) {
+    if (next !== 'STEP0_GATE_B_HITLT' && next !== 'SESSION_INIT') {
+      console.log(`[advancePipeline] HARD BLOCK — Step 0 not confirmed, refusing to advance to ${next}`);
+      return;
+    }
+  }
 
   p.currentState = next;
   p.updatedAt = now();
@@ -1730,7 +1678,7 @@ function advancePipeline(ingestionId: string) {
   if (stepMatch) p.currentStep = parseInt(stepMatch[1], 10);
   // Special case: STEP3B uses internal key 33
   if (next.startsWith('STEP3B')) p.currentStep = 33;
-  if (next === 'CONFIGURATION_ACTIVATED') p.currentStep = 11;
+  if (next === 'CONFIGURATION_ACTIVATED') p.currentStep = 9;
   if (next === 'SESSION_INIT') p.currentStep = 0;
 
   if (next.endsWith('_EXECUTING')) {
@@ -1754,6 +1702,36 @@ function advancePipeline(ingestionId: string) {
     addAudit(p, 'GATE_EVALUATION', p.currentStep, 'GATE_A_TRIGGERED', { reason: 'Unexpected gate A' });
 
   } else if (next.includes('GATE_B')) {
+    // Step 0 gate — classification confirmation
+    if (next === 'STEP0_GATE_B_HITLT') {
+      p.currentStep = 0;
+      const cls = p.parsedLedger?.classification ?? 'UNKNOWN';
+      const clsConf = p.parsedLedger?.classificationConfidence ?? 0.5;
+      const clsReason = p.parsedLedger?.classificationReason ?? 'Based on file structure and field analysis';
+      p.hitlPayload = {
+        gateType: 'GATE_B',
+        stepNumber: 0,
+        confidenceScore: clsConf,
+        title: 'Confirm reconciliation type',
+        recommendation: {
+          summary: `The agent detected this as a ${cls} reconciliation. Please confirm the type before proceeding.`,
+          suggestedAction: 'APPROVE',
+          suggestedValue: { classificationType: cls },
+        },
+        evidence: [
+          { type: 'classification', description: clsReason },
+        ],
+        availableActions: ['APPROVE', 'EDIT', 'REJECT'],
+        createdAt: now(),
+      };
+      addAudit(p, 'GATE_EVALUATION', 0, 'GATE_B_TRIGGERED', {
+        reason: 'Awaiting user confirmation of reconciliation type',
+        classification: cls,
+        confidence: clsConf,
+      });
+      return;
+    }
+
     // Store step output NOW so the HITL payload can reference real agent results
     if (!p.stepOutputs[`step${p.currentStep}`]) {
       p.stepOutputs[`step${p.currentStep}`] = buildStepOutput(p, p.currentStep);
@@ -1780,12 +1758,19 @@ function advancePipeline(ingestionId: string) {
     setTimeout(() => advancePipeline(p.ingestionId), 500);
 
   } else if (next === 'FILE_RECEIVED') {
+    // Don't advance to file processing until Step 0 classification is confirmed
+    if (!p.classification && !p.stepOutputs['step0']) {
+      // Step 0 not yet confirmed — revert to gate
+      p.currentState = 'STEP0_GATE_B_HITLT';
+      p.currentStep = 0;
+      return;
+    }
     // Transition immediately to Step 1
     setTimeout(() => advancePipeline(p.ingestionId), 500);
 
   } else if (next === 'CONFIGURATION_ACTIVATED') {
-    addAudit(p, 'MICRO_STEP_EXECUTION', 11, 'CONFIGURATION_ACTIVATED', {
-      configurationId: (p.stepOutputs['step11'] as any)?.payload?.configurationId,
+    addAudit(p, 'MICRO_STEP_EXECUTION', 9, 'CONFIGURATION_ACTIVATED', {
+      configurationId: (p.stepOutputs['step9'] as any)?.payload?.configurationId,
       status: 'READY_FOR_MATCHING',
     });
   } else if (next === 'DRAFT_PRODUCED') {
@@ -1976,7 +1961,12 @@ function buildStepOutput(p: PipelineRecord, step: number) {
     }
     case 7: {
       const tmpl = selectTemplate(p);
-      return { ...base, eventType: 'ValidationConfigured', payload: {
+      return { ...base, eventType: 'ValidationAndRulesConfigured', payload: {
+        balanceFoundation: { balanceProcessing: true, proofing: false, crossCurrencyPrevention: true },
+        dataManipulation: { editRecords: false, split: false, backout: false },
+        writeOffs: { enabled: false, side: 'Side one', recordType: 'Transaction' },
+        approvals: { enabled: false, tolerance: false, limit: false },
+        signOffs: { enabled: false, requireNote: false },
         enabledRules: tmpl.enabledRules.map(r => ({ ...r })),
         disabledRules: tmpl.disabledRules.map(r => ({ ...r })),
         validationPassResult: 'PASS',
@@ -2022,34 +2012,7 @@ function buildStepOutput(p: PipelineRecord, step: number) {
       }};
     }
     case 9: {
-      const tmpl = selectTemplate(p);
-      return { ...base, eventType: 'ToleranceConfigured', payload: {
-        amountTolerance: { value: tmpl.appliedDefaults.toleranceAmount, currency: tmpl.appliedDefaults.currency },
-        dateTolerance: { days: 1, direction: 'BOTH' },
-        writeOff: { side: 'BOTH', reversible: true, ageing: 30, threshold: 100 },
-        tolerancePolicy: 'CONSERVATIVE',
-      }};
-    }
-    case 10: {
-      const fieldMapping = (p.stepOutputs['step8'] as any)?.payload?.mappings ?? [];
-      const tmpl = selectTemplate(p);
-      const step7Output = (p.stepOutputs['step7'] as any)?.payload;
-      return { ...base, eventType: 'ValidationConfigApplied', payload: {
-        enabledRules: step7Output?.enabledRules ?? tmpl.enabledRules.map(r => ({ ...r })),
-        disabledRules: step7Output?.disabledRules ?? tmpl.disabledRules.map(r => ({ ...r })),
-        duplicateDetection: { enabled: true, keyFields: fieldMapping.filter((m: any) => m.targetField === 'reference').map((m: any) => m.sourceColumn) },
-        sequenceValidation: { enabled: tmpl.appliedDefaults.sequenceValidation },
-        groupingFields: fieldMapping.filter((m: any) => m.targetField === 'accountId').map((m: any) => m.sourceColumn),
-        conflictsDetected: [],
-        validationStatus: 'PASS',
-      }};
-    }
-    case 11: {
-      const cols = (p.stepOutputs['step3'] as any)?.payload?.columns ?? [];
       const mapping = (p.stepOutputs['step8'] as any)?.payload;
-      const tolerances = (p.stepOutputs['step9'] as any)?.payload;
-      const tmpl = selectTemplate(p);
-      const s7 = (p.stepOutputs['step7'] as any)?.payload;
       return { ...base, eventType: 'ConfigurationActivated', payload: {
         dryRunResult: 'PASS',
         accountCoverage: 100,
@@ -2463,6 +2426,22 @@ app.post('/api/pipeline/:ingestionId/hitl/:stepNumber/resolve', (req, res) => {
   if (!p) return res.status(404).json({ error: 'Pipeline not found' });
   addAudit(p, 'HUMAN_INTERVENTION', p.currentStep, 'RESOLVED', { ...req.body, resolvedAt: now() });
   const stepNum = p.currentStep;
+
+  // Step 0: classification confirmation — store the confirmed type and advance
+  if (stepNum === 0) {
+    const confirmed = req.body?.editedValue?.classificationType ?? p.classification ?? p.parsedLedger?.classification ?? 'CASH';
+    p.classification = confirmed;
+    p.currentState = 'STEP0_COMPLETED';
+    p.updatedAt = now();
+    p.stepOutputs['step0'] = {
+      ingestionId: p.ingestionId, stepNumber: 0, timestamp: now(),
+      eventType: 'ClassificationConfirmed',
+      payload: { classificationType: confirmed, confirmedBy: req.body?.operatorId ?? 'operator' },
+    };
+    setTimeout(() => advancePipeline(p.ingestionId), 500);
+    return res.json({ resolved: true });
+  }
+
   // Step 3b uses STEP3B_COMPLETED, not STEP33_COMPLETED
   p.currentState = stepNum === 33 ? 'STEP3B_COMPLETED' : `STEP${stepNum}_COMPLETED`;
   p.updatedAt = now();
